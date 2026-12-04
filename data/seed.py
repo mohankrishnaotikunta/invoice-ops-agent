@@ -45,6 +45,7 @@ from app.models import (  # noqa: E402
     PurchaseOrder,
     Vendor,
 )
+from mock_erp.models import ErpPayment, payment_ref_for  # noqa: E402
 
 SEED = 20261201
 REFERENCE_DATE = date(2026, 11, 20)  # "today" for the seeded world; never the real clock
@@ -109,6 +110,7 @@ SHORT_RATE = 0.12
 SPLIT_RATE = 0.10
 
 TABLES = [
+    "erp_payments",
     "payments",
     "approvals",
     "exceptions",
@@ -289,14 +291,26 @@ def make_payment_history(
             )
         session.add(invoice)
         session.flush()  # need invoice.id for the idempotency key
+        key = f"invoice-{invoice.id}"  # the same key format post_payment uses
+        # The ERP recorded the payment in its own ledger, and we recorded its reference.
+        erp = ErpPayment(
+            idempotency_key=key,
+            invoice_ref=invoice.id,
+            vendor_id=vendor.id,
+            amount=invoice.total,
+            currency="USD",
+        )
+        session.add(erp)
+        session.flush()
+        erp.payment_ref = payment_ref_for(erp.id)
         session.add(
             Payment(
                 invoice_id=invoice.id,
                 vendor_id=vendor.id,
                 amount=invoice.total,
                 currency="USD",
-                idempotency_key=f"invoice-{invoice.id}",  # same key format post_payment uses
-                erp_payment_id=f"ERP-PAY-{100000 + invoice.id}",
+                idempotency_key=key,
+                erp_payment_id=erp.payment_ref,
                 status=PaymentStatus.POSTED,
             )
         )

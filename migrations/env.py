@@ -9,6 +9,7 @@ from sqlalchemy import create_engine
 from app import models  # noqa: F401  (registers every table on Base.metadata)
 from app.config import get_settings
 from app.db import Base
+from mock_erp import models as erp_models  # noqa: F401  (the ERP's own ledger table)
 
 config = context.config
 if config.config_file_name is not None and config.attributes.get("configure_logger", True):

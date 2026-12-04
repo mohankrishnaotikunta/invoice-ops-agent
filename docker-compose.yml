@@ -24,6 +24,7 @@ services:
       # Inside the compose network the database host is `db`, and Ollama runs on the host machine.
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-invoiceops}:${POSTGRES_PASSWORD:-invoiceops}@db:5432/${POSTGRES_DB:-invoiceops}
       OLLAMA_HOST: ${DOCKER_OLLAMA_HOST:-http://host.docker.internal:11434}
+      ERP_BASE_URL: http://mock_erp:8001
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
@@ -33,6 +34,26 @@ services:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  mock_erp:
+    build: .
+    command: ["uv", "run", "--no-sync", "uvicorn", "mock_erp.main:app", "--host", "0.0.0.0", "--port", "8001"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-invoiceops}:${POSTGRES_PASSWORD:-invoiceops}@db:5432/${POSTGRES_DB:-invoiceops}
+      ERP_FAILURE_RATE: ${ERP_FAILURE_RATE:-0.0}
+    ports:
+      - "8001:8001"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
       interval: 5s
       timeout: 3s
       retries: 20

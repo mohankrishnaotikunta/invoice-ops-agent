@@ -214,3 +214,60 @@ deliberately did **not** strip `$` and commas in code: that means guessing local
 - `uv run python tasks.py download`: FATURA 60, MIDD 60 (text only), Company Documents 60
   (45 invoices + 15 POs), Kaggle images 60, plus 60 degraded copies. Exit 0.
 - Full suite passes (see the commit).
+
+---
+
+## Phase 3: Mock ERP service (2026-12-05)
+
+### What was built
+- `mock_erp/`: a separate FastAPI service on port 8001 (`mock_erp` in docker compose, same
+  image). It serves `GET /po/{po_number}`, `GET /receipts/{po_number}`, `GET /vendors/{id}`,
+  `POST /payments` and `GET /payments/{idempotency_key}`.
+- `erp_payments` (migration 0002): the ERP's own ledger, separate from the app's `payments`.
+  The seed mirrors the 5 historical payments into it, so both sides agree.
+- `mock_erp/faults.py`: `FaultInjector(ERP_FAILURE_RATE, ERP_FAILURE_SEED)`. A faulty request
+  is either an immediate 503 or "slow": processed, then answered after `ERP_SLOW_SECONDS`.
+- New settings: `ERP_BASE_URL`, `ERP_FAILURE_RATE`, `ERP_FAILURE_SEED`, `ERP_SLOW_SECONDS`.
+  Empty `.env` values now mean "use the default" (`env_ignore_empty`).
+- 21 new tests (16 integration, 5 unit).
+
+### Key design decisions
+- **Two independent idempotency layers.** The ERP deduplicates by `Idempotency-Key` in its own
+  ledger; our app will deduplicate by the same key in `payments` (Phase 7). Each side's UNIQUE
+  constraint protects against its own bugs, as with a real external ERP.
+- **Same key, same body = replay; same key, different body = 409.** A replay returns the
+  original payment (200, `Idempotent-Replayed: true`). Reusing a key for a different amount is
+  a caller bug, and the ERP refuses rather than guessing which payment was meant (Stripe does
+  the same).
+- **Concurrency is handled by the database, not by locks in Python.** Two identical requests
+  can both see "no payment yet". The UNIQUE constraint lets one INSERT win; the loser catches
+  the IntegrityError, rolls back and returns the winner's payment. If the violation was
+  something else, it is re-raised, never hidden.
+- **The "slow" fault does the work first, then delays.** This simulates the dangerous case:
+  the payment was posted, but the caller's 3 s timeout fires and it retries. That is exactly the
+  failure idempotency keys exist for. A 503 is the easy case: nothing happened.
+- **`GET /payments/{key}`** lets a caller that timed out ask "did my payment go through?"
+  instead of blindly posting again.
+- **Money is a string on the wire** (`"6937.00"`), so no JSON float ever touches an amount.
+- **Health is exempt from faults**, so Docker's healthcheck reflects whether the process is up,
+  not the dice.
+
+### How the tests prove "a repeated key never creates a second payment"
+- Sequential: three posts with one key give 201, 200, 200, identical bodies, 1 row.
+- Concurrent: 20 threads post the same key, giving 1 row.
+- **Forced race:** a barrier holds 5 threads just before their INSERT, after each has already
+  passed the "key used?" check. So all 5 inserts are attempted, and the database must decide:
+  1 row, 1 creator, 4 replays. A mutation check confirmed the test catches a bug: making the
+  losers re-raise instead of recovering made it fail.
+- Retry through failures: 20 posts at a 50% fault rate (seeded) hit both 503s and successes, and
+  still only 1 row exists.
+- Live: in docker compose, two `curl` posts with one key gave 201 then 200, and 1 ledger row.
+
+### Done when
+- Tests prove a repeated key never creates a second payment: **PASS** (above). Full suite:
+  96 passed.
+
+### Deferred / known issues
+- The ERP trusts any caller: no auth. Fine for a local mock; a real integration would use
+  mTLS or OAuth client credentials.
+- Fault injection is per process: with several uvicorn workers, each has its own RNG sequence.
