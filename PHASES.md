@@ -19,8 +19,8 @@ Build Phase 0 of PHASES.md.
   ANTHROPIC_API_KEY, MODEL_NAME, OLLAMA_HOST.
 - app/llm.py: LLMClient with complete_json(prompt, schema: type[BaseModel]) and two implementations
   (Ollama, Anthropic) chosen by config. Log model, tokens in/out, latency ms, estimated cost per call.
-- Makefile with up, test targets (others as stubs). One passing pytest.
-Done when: `make up` runs, `make test` passes, and a smoke script returns valid JSON from Ollama.
+- tasks.py (standard-library task runner, `uv run python tasks.py <command>`) with up, test commands (others as stubs). One passing pytest.
+Done when: `uv run python tasks.py up` runs, `uv run python tasks.py test` passes, and a smoke script returns valid JSON from Ollama.
 ```
 
 ### Phase 1: Database schema and seed data
@@ -33,8 +33,8 @@ Build Phase 1 of PHASES.md.
 - A normalize_invoice_number() function (strip spaces, dashes, leading zeros, "INV" prefix) with tests.
 - data/seed.py with Faker: ~10 vendors, ~40 POs with lines, goods receipts (some short), a few
   historical payments. Deterministic seed.
-- `make seed`.
-Done when: `make seed` fills the DB and the normalization tests pass.
+- `uv run python tasks.py seed`.
+Done when: `uv run python tasks.py seed` fills the DB and the normalization tests pass.
 ```
 
 ### Phase 2: Synthetic invoices, golden set, dataset downloads
@@ -50,7 +50,7 @@ Build Phase 2 of PHASES.md.
 - data/download.py: fetch samples (50-100 docs) of the Kaggle Company Documents dataset and the
   High Quality Invoice Images for OCR dataset (Kaggle CLI), plus MIDD and FATURA from Zenodo, into
   data/raw/ (gitignored). Keep their published annotations. Skip gracefully if credentials are missing.
-Done when: `make seed` also produces data/invoices/*.pdf with matching golden JSON.
+Done when: `uv run python tasks.py seed` also produces data/invoices/*.pdf with matching golden JSON.
 ```
 
 ---
@@ -139,7 +139,7 @@ Build Phase 7 of PHASES.md.
 - Postgres checkpointer; interrupt before post_payment. POST /invoices/{id}/approve resumes the thread.
 - ERP calls: 3s timeout, 3 retries with exponential backoff (tenacity); final failure -> erp_unavailable.
 - post_payment sends Idempotency-Key: invoice-<id>.
-- `make run-all` processes data/invoices/.
+- `uv run python tasks.py run-all` processes data/invoices/.
 - Integration test: approving twice produces exactly one payment, with ERP_FAILURE_RATE=0.3.
 Done when: run-all puts every invoice in either the approval queue or the exception queue, correctly.
 ```
@@ -191,7 +191,7 @@ Build Phase 10 of PHASES.md.
   auto-approve accuracy, citation validity, injection cases blocked, duplicate payment count (must be 0),
   p50/p95 latency, average cost per invoice.
 - Support --provider ollama|anthropic so I can compare both. Cache LLM responses to avoid repeat cost.
-- `make eval`.
+- `uv run python tasks.py eval`.
 Done when: report.md contains real numbers. Tell me the estimated Claude cost before running with anthropic.
 ```
 

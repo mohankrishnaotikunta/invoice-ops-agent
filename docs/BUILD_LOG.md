@@ -18,7 +18,8 @@ One entry per phase: what was built, key decisions (and why), what was deferred,
   (the same mechanism will carry `invoice_id` from Phase 4 on).
 - `app/main.py`: FastAPI with `GET /health` and an `X-Request-ID` middleware.
 - `Dockerfile`, `docker-compose.yml` (`db` = pgvector/pgvector:pg16 with healthcheck, `api`),
-  `Makefile` (`up`, `down`, `test`, `lint`, `fmt`, `smoke`; `seed`/`run-all`/`eval` are stubs that fail loudly).
+  `tasks.py` (originally a Makefile; replaced so it runs on Windows cmd without make): `up`, `down`,
+  `test`, `lint`, `fmt`, `smoke`; `seed`/`run-all`/`eval` are stubs that fail loudly.
 - `scripts/smoke_llm.py`: asks the configured model for a tiny invoice JSON and prints it.
 - 13 unit tests (config, LLM client, health endpoint). None of them call a real model.
 
@@ -41,13 +42,11 @@ One entry per phase: what was built, key decisions (and why), what was deferred,
   spending money by mistake.
 
 ### Done when
-- `make test` passes: **PASS** (ruff check + format check + 13 tests).
-- `make up` runs: **NOT YET VERIFIED.** The Docker Desktop engine was not running on this machine.
-  `docker compose config` validates the file.
+- `uv run python tasks.py test` passes: **PASS** (ruff check + format check + 13 tests).
+- `uv run python tasks.py up` runs: **NOT YET VERIFIED.** The Docker Desktop engine was not
+  running on this machine. `docker compose config` validates the file.
 - Smoke script returns valid JSON from Ollama: **NOT YET VERIFIED.** Ollama is not installed. The
   script fails cleanly ("connection refused", exit 1), as designed.
 
 ### Deferred / known issues
-- `uv` was installed with `pip install --user uv`, and its folder is not on PATH; use
-  `make test UV="python -m uv"` or add the user Scripts folder to PATH.
 - The health endpoint does not check the DB yet (no DB layer until Phase 1).

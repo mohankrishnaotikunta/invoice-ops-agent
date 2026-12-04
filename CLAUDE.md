@@ -41,12 +41,12 @@ docs/       adr/, onboarding-runbook.md
 infra/      Terraform (later, not part of the 5-day build)
 ```
 
-## Commands (keep the Makefile current)
-- `make up` start Postgres, API, mock ERP, UI via Docker Compose
-- `make seed` migrate and seed the database, generate synthetic invoices
-- `make run-all` process every invoice in `data/invoices/`
-- `make test` ruff + pytest
-- `make eval` run the eval harness, write `evals/report.md`
+## Commands (keep `tasks.py` current; run as `uv run python tasks.py <command>`)
+- `uv run python tasks.py up` start Postgres, API, mock ERP, UI via Docker Compose
+- `uv run python tasks.py seed` migrate and seed the database, generate synthetic invoices
+- `uv run python tasks.py run-all` process every invoice in `data/invoices/`
+- `uv run python tasks.py test` ruff + pytest
+- `uv run python tasks.py eval` run the eval harness, write `evals/report.md`
 
 ## Conventions
 - All config from `.env` via pydantic-settings; keep `.env.example` current; never commit secrets.
@@ -59,7 +59,7 @@ infra/      Terraform (later, not part of the 5-day build)
 
 ## How to work in each session
 1. Read `PHASES.md` for the requested phase. Show a short plan (files to create or change) before coding.
-2. Build it, then run `make test` and fix failures before calling the phase done.
+2. Build it, then run `uv run python tasks.py test` and fix failures before calling the phase done.
 3. Check every item under the phase's "Done when". If something can't be done, say so plainly.
 4. Finish with: what was built; the key design decisions and why, in plain language the user can repeat
    in an interview; anything deferred; a suggested commit message. Don't commit unless asked.
