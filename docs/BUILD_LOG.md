@@ -42,11 +42,19 @@ One entry per phase: what was built, key decisions (and why), what was deferred,
   spending money by mistake.
 
 ### Done when
-- `uv run python tasks.py test` passes: **PASS** (ruff check + format check + 13 tests).
-- `uv run python tasks.py up` runs: **NOT YET VERIFIED.** The Docker Desktop engine was not
-  running on this machine. `docker compose config` validates the file.
-- Smoke script returns valid JSON from Ollama: **NOT YET VERIFIED.** Ollama is not installed. The
-  script fails cleanly ("connection refused", exit 1), as designed.
+- `uv run python tasks.py test` passes: **PASS** (ruff + 18 tests).
+- `uv run python tasks.py up` runs: **PASS** (2026-12-04). `db` and `api` are healthy;
+  `GET /health` returns `{"status":"ok","llm_provider":"ollama","model":"qwen2.5:7b"}`.
+- Smoke script returns valid JSON from Ollama: **PASS** (2026-12-04), after the Money fix below.
+
+### Issue found by the smoke test, and the fix
+The first real Ollama call returned `"total": "$1,284.50"`, and validation correctly rejected it.
+Cause: Pydantic advertises `Decimal` as "number *or* string with a pattern", and Ollama's grammar
+enforces the type but ignores the pattern. Fix: `app/money.py` defines `Money`, a `Decimal` that is
+advertised to the LLM as a plain JSON number. Pydantic parses the number's text straight into a
+`Decimal`, so there is no float rounding (tested: `0.1` and 14-digit amounts stay exact). We
+deliberately did **not** strip `$` and commas in code: that means guessing locale formats
+(`1.284,50`), and the project rule is never guess with money.
 
 ### Deferred / known issues
 - The health endpoint does not check the DB yet (no DB layer until Phase 1).

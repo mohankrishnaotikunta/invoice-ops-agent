@@ -9,7 +9,6 @@ Exit code 0 means the model returned JSON that validated against the schema.
 import argparse
 import json
 import sys
-from decimal import Decimal
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -19,12 +18,13 @@ from pydantic import BaseModel  # noqa: E402
 from app.config import get_settings  # noqa: E402
 from app.llm import LLMError, get_llm_client  # noqa: E402
 from app.log import configure_logging  # noqa: E402
+from app.money import Money  # noqa: E402
 
 
 class SmokeInvoice(BaseModel):
     vendor_name: str
     invoice_number: str
-    total: Decimal
+    total: Money
 
 
 PROMPT = """Extract the vendor name, invoice number and total from the text below.

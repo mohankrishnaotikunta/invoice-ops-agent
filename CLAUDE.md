@@ -55,7 +55,7 @@ infra/      Terraform (later, not part of the 5-day build)
 - Type hints everywhere. Small pure functions for checks. One test file per module.
 - Tests and CI never call a paid API: replay recorded responses from `tests/fixtures/`.
 - Never commit downloaded datasets (`data/raw/` is gitignored); `data/download.py` fetches them.
-- Money as `Decimal`, never float.
+- Money as `Decimal`, never float. In schemas the LLM fills, use `app.money.Money` (a Decimal sent as a JSON number).
 
 ## How to work in each session
 1. Read `PHASES.md` for the requested phase. Show a short plan (files to create or change) before coding.
