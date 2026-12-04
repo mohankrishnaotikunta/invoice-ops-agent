@@ -12,10 +12,13 @@ The LLM only ever returns data. It has no tools, so it cannot approve or pay any
 
 from __future__ import annotations
 
+import hashlib
+import json
 import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from decimal import Decimal
+from pathlib import Path
 from typing import Any
 
 import anthropic
@@ -47,10 +50,11 @@ class LLMOutputError(LLMError):
     Callers (Phase 4 extraction) retry once with `error` appended to the prompt.
     """
 
-    def __init__(self, raw_text: str, error: str) -> None:
+    def __init__(self, raw_text: str, error: str, usage: LLMUsage | None = None) -> None:
         super().__init__(error)
         self.raw_text = raw_text
         self.error = error
+        self.usage = usage  # the failed call still cost tokens; callers count them
 
 
 @dataclass(frozen=True)
@@ -129,7 +133,7 @@ class LLMClient(ABC):
             value = schema.model_validate_json(raw.text)
         except ValidationError as exc:
             log.warning("llm_output_invalid", schema=schema.__name__, error=str(exc))
-            raise LLMOutputError(raw.text, str(exc)) from exc
+            raise LLMOutputError(raw.text, str(exc), usage) from exc
         return LLMResult(value=value, raw_text=raw.text, usage=usage)
 
     @abstractmethod
@@ -231,3 +235,67 @@ def get_llm_client(settings: Settings | None = None) -> LLMClient:
     return OllamaClient(
         settings.model_name, settings.ollama_host, timeout_seconds=settings.llm_timeout_seconds
     )
+
+
+# ---------------------------------------------------------------- record / replay
+
+
+def response_key(model: str, system: str | None, prompt: str, schema: type[BaseModel]) -> str:
+    """Identifies one LLM request. Change the prompt or the schema and the key changes: re-record.
+
+    The full JSON schema is part of the key (not just the class name), because field
+    descriptions and required-ness are part of what the model is asked."""
+    schema_json = json.dumps(schema.model_json_schema(), sort_keys=True)
+    payload = json.dumps([model, system or "", prompt, schema_json], ensure_ascii=False)
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+class RecordingClient(LLMClient):
+    """Wraps a real client and saves every raw response to a JSON file, keyed by request.
+
+    Record-or-replay: a request already in the file is answered from it without calling the
+    model, so the file doubles as a response cache (start from an empty file to re-record).
+    A changed prompt is a new key, so a cache can never return a stale answer."""
+
+    def __init__(self, inner: LLMClient, path: Path) -> None:
+        super().__init__(inner.model)
+        self.provider = inner.provider
+        self.inner = inner
+        self.path = path
+        self.recorded: dict[str, dict[str, Any]] = (
+            json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+        )
+
+    def _call(self, prompt: str, schema: type[BaseModel], system: str | None) -> RawCompletion:
+        key = response_key(self.model, system, prompt, schema)
+        if key in self.recorded:
+            entry = self.recorded[key]
+            return RawCompletion(entry["text"], entry["input_tokens"], entry["output_tokens"])
+        raw = self.inner._call(prompt, schema, system)
+        self.recorded[key] = {
+            "text": raw.text,
+            "input_tokens": raw.input_tokens,
+            "output_tokens": raw.output_tokens,
+        }
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.path.write_text(
+            json.dumps(self.recorded, indent=1, sort_keys=True) + "\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        return raw
+
+
+class ReplayClient(LLMClient):
+    """Serves recorded responses. Never touches the network, so tests and CI cost nothing."""
+
+    def __init__(self, path: Path, model: str, provider: str = "ollama") -> None:
+        super().__init__(model)
+        self.provider = provider
+        self.recorded: dict[str, dict[str, Any]] = json.loads(path.read_text(encoding="utf-8"))
+
+    def _call(self, prompt: str, schema: type[BaseModel], system: str | None) -> RawCompletion:
+        entry = self.recorded.get(response_key(self.model, system, prompt, schema))
+        if entry is None:
+            raise LLMError("no recorded response for this request (prompt changed? re-record)")
+        return RawCompletion(entry["text"], entry["input_tokens"], entry["output_tokens"])

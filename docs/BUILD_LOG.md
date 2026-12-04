@@ -271,3 +271,94 @@ deliberately did **not** strip `$` and commas in code: that means guessing local
 - The ERP trusts any caller: no auth. Fine for a local mock; a real integration would use
   mTLS or OAuth client credentials.
 - Fault injection is per process: with several uvicorn workers, each has its own RNG sequence.
+
+## Phase 4: LLM extraction with validation (2026-12-04)
+
+### What was built
+- `app/extract.py`: PDF text via PyMuPDF, SHA-256 file hash, the `InvoiceDraft` schema the LLM
+  fills, and `extract_invoice()`, which checks every answer in code and retries once.
+- `app/invoices.py`: receive a file (rejecting exact re-uploads by hash), extract, store the
+  invoice, its lines and an `extraction_meta` record (attempts, errors, tokens, cost). Vendor and
+  PO are linked by exact match only.
+- `POST /invoices` (upload; 409 duplicate, 413 too large, 415 not a PDF) and `GET /invoices/{id}`.
+- `scripts/extraction_accuracy.py`: per-field accuracy against `data/golden/`, overall and per
+  layout. LLM answers are cached in `data/cache/`, keyed by model + system prompt + prompt + full
+  JSON schema.
+- `scripts/record_fixtures.py`: records real qwen2.5:7b answers for 5 invoices into
+  `tests/fixtures/llm/`; the test suite replays them, so tests never need a model.
+- Migration 0003: `invoices.extraction_meta` (JSONB).
+
+### Key design decisions
+- **Three checks in code, in order: schema, grounding, arithmetic.** Schema: Pydantic types,
+  ISO date, a 4-digit bank last-4. Grounding: every amount the model returns must literally
+  appear in the document, so the model can copy numbers but never compute or invent them.
+  Arithmetic: line math, lines sum to subtotal, subtotal + tax = total, within one cent.
+- **One retry, with the error in the prompt; then `needs_review`.** We never guess.
+- **The "consistent re-read" rule.** Some invoices are *genuinely* wrong (the vendor's total
+  doesn't add up). If two grounded readings are identical and only the arithmetic fails, the
+  model read the page right and the document is wrong. We keep it as `extracted` with the
+  arithmetic errors recorded, and Phase 5 raises `total_mismatch` so a human sees it. Without
+  this rule a wrong invoice could never reach the "dispute" path. It is safe because the
+  grounding check stops the model from "fixing" the total.
+- **Every schema field is required; `null` means "not printed".** With optional fields (a
+  default of null) qwen2.5:7b skipped them even when printed: SKU accuracy was 0%. Making each
+  field required forces an explicit decision. `lines_exact` went from 0% to 88%.
+- **Placeholder strings are not values.** The model sometimes wrote the *string* `"null"` as an
+  invoice number. In optional fields, `"null"`, `"N/A"`, `"-"` and similar become real nulls. As
+  an invoice number, a placeholder is rejected and retried, so `"null"` is never stored (it
+  would break duplicate detection).
+- **Prompt injection.** The invoice text sits inside `<invoice_text>` tags; the system prompt
+  says it is untrusted data. Any `<invoice_text>` tag inside the document is neutralised, so the
+  document can't "close" the data block. The 4 injection invoices extract normally, and the
+  model has no tool that could approve or pay anyway.
+- **Logs.** Every line logged while an invoice is processed carries its `invoice_id`
+  (structlog contextvars, scoped with `bound_contextvars` so the id never leaks into the next
+  invoice's lines).
+- **Record and replay.** Tests replay real model answers. The key includes the full JSON schema,
+  not just the class name: an early version keyed only on the name would have served stale
+  answers after a schema change.
+
+### Accuracy: synthetic PDFs, qwen2.5:7b (local, free), 60 invoices
+| field | all | layout A | layout B | layout C |
+|---|---|---|---|---|
+| vendor_name | 96.7% | 95.7% | 93.8% | 100.0% |
+| invoice_number | 93.3% | 95.7% | 93.8% | 90.5% |
+| invoice_date | 96.7% | 95.7% | 93.8% | 100.0% |
+| po_number | 96.7% | 95.7% | 93.8% | 100.0% |
+| subtotal | 95.0% | 95.7% | 87.5% | 100.0% |
+| tax | 96.7% | 95.7% | 93.8% | 100.0% |
+| total | 96.7% | 95.7% | 93.8% | 100.0% |
+| remit_to_bank_last4 | 83.3% | 73.9% | 93.8% | 85.7% |
+| line_count | 91.7% | 87.0% | 87.5% | 100.0% |
+| lines_exact | 88.3% | 87.0% | 87.5% | 90.5% |
+| **every field right** | **71.7%** | | | |
+
+Status: 58 extracted, 2 needs_review; 51/60 right on the first attempt. A `needs_review` counts
+as wrong on every field.
+
+How we got there (same 60 invoices, same model): first run, PO 51.7%, bank 48.3%, lines 0%.
+Label hints in the field descriptions brought PO to 93.3% and bank to 83.3%. Required fields
+fixed SKUs (lines 0% to 90%). Placeholder handling fixed the `"null"` invoice numbers.
+**Caveat:** the prompt was tuned while looking at these same synthetic invoices, so these numbers
+are optimistic. The unseen external datasets in Phase 4b are the honest test.
+
+### Done when
+- Every synthetic invoice returns validated JSON or `needs_review`: **PASS** (58 + 2, no crash,
+  no unvalidated output).
+- The script prints accuracy: **PASS** (table above). Full suite: 139 passed.
+
+### Deferred / known issues
+- **Freight lines are sometimes dropped** (inv_012, inv_036, inv_042). These are not silent:
+  each is kept with the arithmetic error recorded ("line totals add up to 2975.05, but subtotal
+  is 3063.87"), so Phase 5 raises `total_mismatch` and a human reviews it.
+- **The consistent re-read rule can keep a consistent misreading** (inv_012: the model read the
+  first line's total as the subtotal, twice). This is still caught by the arithmetic flag above;
+  it never reaches payment unflagged.
+- **Reformatted invoice numbers are truncated** on 2 of the 3 `duplicate_reformatted` invoices
+  ("v003 001955" read as "001955"). That would normalise differently from the original
+  "V003-001955". **Phase 5's duplicate check must not rely on the invoice number alone**; it
+  should also compare vendor + amount + date.
+- Bank last-4 is the weakest field (73.9% on layout A, where it sits in a closing sentence).
+  A missed bank last-4 is null, and Phase 5 treats null as "can't verify", not "matches".
+- Layout B prints labels in one row and values in the next; the text layer loses that pairing.
+  A layout-aware text mode is a possible later improvement.

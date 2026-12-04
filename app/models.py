@@ -191,6 +191,8 @@ class Invoice(Base):
     file_hash: Mapped[str | None] = mapped_column(String(64), unique=True)
     raw_text: Mapped[str | None] = mapped_column(Text)
     extracted_json: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    # How extraction went: model, attempts, per-attempt errors, tokens, latency, est. cost.
+    extraction_meta: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
 
     # Fields copied out of extracted_json for querying. All nullable until extraction succeeds.
     vendor_id: Mapped[int | None] = mapped_column(ForeignKey("vendors.id"), index=True)

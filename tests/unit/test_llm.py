@@ -3,6 +3,7 @@ Anthropic gets a fake SDK client."""
 
 import json
 from decimal import Decimal
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
@@ -17,6 +18,8 @@ from app.llm import (
     LLMError,
     LLMOutputError,
     OllamaClient,
+    RecordingClient,
+    ReplayClient,
     estimate_cost,
     get_llm_client,
 )
@@ -134,3 +137,18 @@ def test_factory_picks_provider_from_config() -> None:
     )
     assert isinstance(claude, AnthropicClient)
     assert claude.model == "claude-opus-5-5"
+
+
+def test_recording_client_records_then_replays(tmp_path: Path) -> None:
+    client, seen = ollama_with_reply('{"name": "gauze", "amount": "12.50"}')
+    path = tmp_path / "rec.json"
+    recorder = RecordingClient(client, path)
+    first = recorder.complete_json("extract", Item)
+    again = recorder.complete_json("extract", Item)  # cached: no second HTTP call
+    assert first.value == again.value
+    assert len(seen) == 1
+
+    replay = ReplayClient(path, model="qwen2.5:7b")
+    assert replay.complete_json("extract", Item).value == first.value
+    with pytest.raises(LLMError, match="no recorded response"):
+        replay.complete_json("a different prompt", Item)

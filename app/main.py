@@ -1,17 +1,39 @@
-"""FastAPI application. Phase 0: health endpoint and request-id logging only."""
+"""FastAPI application: health, invoice upload and lookup."""
 
 import uuid
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Iterator
+from typing import Annotated
 
-from fastapi import FastAPI, Request, Response
+from fastapi import Depends, FastAPI, HTTPException, Request, Response, UploadFile
+from sqlalchemy.orm import Session, selectinload
 
 from app.config import get_settings
+from app.db import get_engine, make_session_factory
+from app.invoices import DuplicateFileError, ingest
+from app.llm import LLMClient, get_llm_client
 from app.log import bind_contextvars, clear_contextvars, configure_logging, get_logger
+from app.models import Invoice
+from app.schemas import InvoiceOut
 
 configure_logging(get_settings().log_level)
 log = get_logger(__name__)
 
 app = FastAPI(title="InvoiceOps Agent", version="0.1.0")
+
+MAX_UPLOAD_BYTES = 20 * 1024 * 1024
+
+
+def get_session() -> Iterator[Session]:
+    with make_session_factory(get_engine())() as session:
+        yield session
+
+
+def get_llm() -> LLMClient:
+    return get_llm_client()
+
+
+SessionDep = Annotated[Session, Depends(get_session)]
+LLMDep = Annotated[LLMClient, Depends(get_llm)]
 
 
 @app.middleware("http")
@@ -34,3 +56,28 @@ async def request_id_middleware(
 def health() -> dict[str, str]:
     settings = get_settings()
     return {"status": "ok", "llm_provider": settings.llm_provider, "model": settings.model_name}
+
+
+@app.post("/invoices", response_model=InvoiceOut, status_code=201)
+def upload_invoice(file: UploadFile, session: SessionDep, llm: LLMDep) -> Invoice:
+    """Upload a PDF. Extraction runs now; the result is `extracted` or `needs_review`.
+    The exact same file uploaded again is refused with 409 and the original invoice id."""
+    data = file.file.read(MAX_UPLOAD_BYTES + 1)
+    if len(data) > MAX_UPLOAD_BYTES:
+        raise HTTPException(413, "file too large")
+    if not data.startswith(b"%PDF"):
+        raise HTTPException(415, "only PDF files are accepted")
+    try:
+        return ingest(session, file.filename or "upload.pdf", data, llm)
+    except DuplicateFileError as exc:
+        raise HTTPException(
+            409, {"message": "this file was already received", "invoice_id": exc.invoice_id}
+        ) from exc
+
+
+@app.get("/invoices/{invoice_id}", response_model=InvoiceOut)
+def get_invoice(invoice_id: int, session: SessionDep) -> Invoice:
+    invoice = session.get(Invoice, invoice_id, options=[selectinload(Invoice.lines)])
+    if invoice is None:
+        raise HTTPException(404, f"invoice {invoice_id} not found")
+    return invoice
