@@ -8,7 +8,7 @@ from pathlib import Path
 import httpx
 import pytest
 
-from data.download import HttpRangeFile, kaggle_credentials_present
+from data.download import HttpRangeFile, kaggle_credentials_present, redact
 
 
 def make_zip() -> bytes:
@@ -81,3 +81,10 @@ def test_kaggle_credentials_detection(
         (tmp_path / ".kaggle" / name).write_text("{}")
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     assert kaggle_credentials_present() is expected
+
+
+def test_redact_removes_credential_values(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("KAGGLE_API_TOKEN", "KGAT_not_a_real_token_123")
+    message = "401 for url ...?token=KGAT_not_a_real_token_123 (bad credentials)"
+    assert "KGAT_not_a_real_token_123" not in redact(message)
+    assert "[REDACTED]" in redact(message)

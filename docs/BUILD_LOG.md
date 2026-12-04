@@ -168,3 +168,49 @@ deliberately did **not** strip `$` and commas in code: that means guessing local
 - Tax is 0.00 on every invoice (a distributor buying for resale is typically tax-exempt), so the
   `subtotal + tax = total` rule is only exercised by the wrong-math cases.
 - Phase 1 counts in its log entry (40 POs / 99 lines) are now 50 POs / 124 lines.
+
+---
+
+## Pre-Day-2: Kaggle via token, dataset samples, degraded scans (2026-12-05)
+
+### What changed
+- `kaggle` is now a project dependency (2.2.5, latest), plus `six`, which kaggle 2.2.5 imports
+  without declaring it. `data/download.py` uses the kaggle Python API in-process (no CLI) and
+  authenticates from the `KAGGLE_API_TOKEN` environment variable (the new `KGAT_` tokens).
+  The docs no longer point to `kaggle.json`.
+- Only a sample stays in `data/raw/`: 60 documents per source. Full downloads go to a temp
+  directory outside `data/raw/` and are deleted after sampling. MIDD is sampled too, evenly
+  across its 4 layouts.
+- The Kaggle image sample is drawn from the 499 images the published CSV annotates. Their
+  annotation rows are kept unchanged in `annotations_sample.csv`. The earlier code guessed the
+  images were numbered 1-500, and that guess was wrong.
+- `data/degrade.py`: degraded copies of 30 FATURA and 30 Kaggle images. `tasks.py download`
+  runs it after the download.
+
+### Data limitations, stated plainly
+- **No real-world scanned invoices were available.** MIDD's Zenodo record has no scans, only
+  NER-tagged text. So MIDD is reported as a **text-only row, labelled "no OCR"**.
+- The OCR test uses the Kaggle and FATURA images, which are clean renders. **Degraded synthetic
+  images are the stand-in for real scans**: Gaussian blur (0.6-1.4 px), 1-3 degree skew, Gaussian
+  noise (sigma 8-18), downscale to about 150 dpi, and JPEG quality 30-55. OCR accuracy will be
+  reported on clean vs degraded copies as separate rows. Real scans have failure modes these do
+  not model (stamps, handwriting, folds, coffee rings, multi-page faxes), so the degraded number
+  approximates scan quality rather than measuring it.
+
+### Key design decisions
+- **The token is never ours to handle.** The kaggle library reads `KAGGLE_API_TOKEN` itself; our
+  code only checks that it is present. Any error message is passed through `redact()` before it
+  is printed, and a unit test proves `redact()` removes the value. The download run was checked
+  afterwards: 0 occurrences of the token in its output and in the repo.
+- **The degradation is reproducible and traceable.** It is a pure function,
+  `degrade(image, params, noise_seed)`. The parameters are drawn from a fixed seed and written to
+  `data/raw/degraded/MANIFEST.json` next to the original's path, so the original's annotations
+  stay the ground truth. Noise comes from NumPy's seeded generator, because Pillow's built-in
+  noise is not seedable from Python, which would break "same seed, same bytes".
+- **The degradations are applied in scanner order:** skew, then optical blur, then the dpi
+  downscale, then sensor noise, then JPEG compression.
+
+### Verified
+- `uv run python tasks.py download`: FATURA 60, MIDD 60 (text only), Company Documents 60
+  (45 invoices + 15 POs), Kaggle images 60, plus 60 degraded copies. Exit 0.
+- Full suite passes (see the commit).

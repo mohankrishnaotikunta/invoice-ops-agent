@@ -66,8 +66,11 @@ TASKS: dict[str, tuple[str, Callable[[], int]]] = {
         ),
     ),
     "download": (
-        "fetch public dataset samples into data/raw/",
-        lambda: run(["uv", "run", "python", "data/download.py"]),
+        "fetch dataset samples into data/raw/, then make degraded copies",
+        lambda: run(
+            ["uv", "run", "python", "data/download.py"],
+            ["uv", "run", "python", "data/degrade.py"],
+        ),
     ),
     "run-all": ("process every invoice in data/invoices/", not_yet("Phase 7")),
     "eval": ("run the eval harness, write evals/report.md", not_yet("Phase 10")),

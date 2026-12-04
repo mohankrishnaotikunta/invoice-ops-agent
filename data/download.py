@@ -12,16 +12,23 @@ Sources
   690 MB, so we read only what we need: a zip keeps its table of contents at the end, and Zenodo
   supports HTTP range requests, so we fetch the table of contents and then just the sampled
   members (a few MB in total).
-- MIDD (Zenodo 5113009, CC BY 4.0): the Zenodo record holds the IOB-tagged NER annotations
-  (IOB.rar). It does NOT include the scanned PDFs.
+- MIDD (Zenodo 5113009, CC BY 4.0): the Zenodo record holds only IOB-tagged NER annotations
+  (token + tag per row), NOT the scanned PDFs. We use it as a TEXT-ONLY source ("no OCR").
 - Kaggle "Company Documents Dataset" (ayoubcherguelaine, Apache 2.0): Northwind-based PDFs.
 - Kaggle "High-Quality Invoice Images for OCR" (osamahosamabdellatif, ODbL): images + the
-  batch_1 annotation CSV.
-Kaggle needs an API token (~/.kaggle/kaggle.json, ~/.kaggle/access_token, or KAGGLE_USERNAME +
-KAGGLE_KEY / KAGGLE_API_TOKEN). Without one, the Kaggle sources are skipped with a message.
+  published annotation rows (JSON fields and OCR text) for the sampled images.
+
+Only a sample (default 60 documents per source) is kept in data/raw/. Full downloads go to a
+temporary directory outside data/raw/ and are deleted after sampling.
+
+Kaggle: set the KAGGLE_API_TOKEN environment variable to a token from kaggle.com > Settings >
+API > "Create New Token". The `kaggle` package reads it itself; this script never prints, logs
+or stores it, and redacts credential values from any error message. Without a token the Kaggle
+sources are skipped with a message.
 """
 
 import argparse
+import csv
 import io
 import json
 import os
@@ -29,6 +36,7 @@ import random
 import shutil
 import subprocess
 import sys
+import tempfile
 import zipfile
 from collections.abc import Callable
 from pathlib import Path
@@ -39,7 +47,8 @@ import httpx
 ROOT = Path(__file__).resolve().parent
 RAW_DIR = ROOT / "raw"
 SEED = 20261203
-DEFAULT_LIMIT = 60
+DEFAULT_LIMIT = 60  # documents kept per source (the plan asks for 50-100)
+CREDENTIAL_VARS = ("KAGGLE_API_TOKEN", "KAGGLE_KEY")
 
 FATURA_URL = "https://zenodo.org/api/records/10371464/files/FATURA2.zip/content"
 MIDD_URL = "https://zenodo.org/api/records/5113009/files/IOB.rar/content"
@@ -47,6 +56,23 @@ COMPANY_DOCS = "ayoubcherguelaine/company-documents-dataset"
 INVOICE_IMAGES = "osamahosamabdellatif/high-quality-invoice-images-for-ocr"
 INVOICE_IMAGES_CSV = "batch_1/batch_1/batch1_1.csv"
 INVOICE_IMAGES_DIR = "batch_1/batch_1/batch1_1"
+
+
+def fresh_dir(path: Path) -> Path:
+    """Empty a source's folder so only the current sample is left in data/raw/."""
+    if path.exists():
+        shutil.rmtree(path)
+    path.mkdir(parents=True)
+    return path
+
+
+def redact(message: str) -> str:
+    """Remove credential values from text before it is printed."""
+    for var in CREDENTIAL_VARS:
+        value = os.environ.get(var)
+        if value:
+            message = message.replace(value, "[REDACTED]")
+    return message
 
 
 class HttpRangeFile(io.RawIOBase):
@@ -122,7 +148,7 @@ def write_manifest(target: Path, **fields: Any) -> None:
 
 
 def fetch_fatura(limit: int, client: httpx.Client) -> str:
-    target = RAW_DIR / "fatura"
+    target = fresh_dir(RAW_DIR / "fatura")
     remote = HttpRangeFile(FATURA_URL, client)
     archive = zipfile.ZipFile(remote)
     names = archive.namelist()
@@ -169,66 +195,88 @@ def fetch_fatura(limit: int, client: httpx.Client) -> str:
     return f"{len(sample)} images + annotations, {remote.bytes_fetched / 1e6:.1f} MB fetched"
 
 
-def fetch_midd(client: httpx.Client) -> str:
-    target = RAW_DIR / "midd"
-    target.mkdir(parents=True, exist_ok=True)
-    rar = target / "IOB.rar"
-    response = client.get(MIDD_URL, follow_redirects=True)
-    response.raise_for_status()
-    rar.write_bytes(response.content)
-    # bsdtar (Windows 10+ and macOS `tar`) can read RAR; GNU tar on Linux cannot.
-    extracted = subprocess.call(["tar", "-xf", str(rar), "-C", str(target)]) == 0
+def fetch_midd(limit: int, client: httpx.Client) -> str:
+    target = fresh_dir(RAW_DIR / "midd")
+    with tempfile.TemporaryDirectory() as tmp:
+        rar = Path(tmp) / "IOB.rar"
+        response = client.get(MIDD_URL, follow_redirects=True)
+        response.raise_for_status()
+        rar.write_bytes(response.content)
+        # bsdtar (Windows 10+ and macOS `tar`) can read RAR; GNU tar on Linux cannot.
+        if subprocess.call(["tar", "-xf", str(rar), "-C", tmp]) != 0:
+            raise RuntimeError("could not extract IOB.rar: needs a RAR-capable tar (bsdtar)")
+        # Sample evenly across MIDD's 4 layouts (folders Layout1..Layout4).
+        by_layout: dict[str, list[Path]] = {}
+        for path in sorted(Path(tmp).rglob("*.csv")):
+            by_layout.setdefault(path.parent.name, []).append(path)
+        rng = random.Random(SEED)
+        sample: list[Path] = []
+        while len(sample) < limit and any(by_layout.values()):
+            for layout in sorted(by_layout):
+                if by_layout[layout] and len(sample) < limit:
+                    sample.append(by_layout[layout].pop(rng.randrange(len(by_layout[layout]))))
+        files = []
+        for path in sample:
+            rel = path.relative_to(tmp)
+            (target / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(path, target / rel)
+            files.append(rel.as_posix())
     write_manifest(
         target,
         source="Multi-Layout Invoice Document Dataset (MIDD), Zenodo record 5113009",
         url="https://zenodo.org/record/5113009",
         license="CC BY 4.0",
         citation="Baviskar, Ahirrao, Kotecha. Data 6(7):78 (2021), doi:10.3390/data6070078",
-        note="The Zenodo record contains IOB-tagged text annotations only, not the scanned PDFs.",
-        files=["IOB.rar"],
-        extracted=extracted,
+        modality="text only - NO OCR",
+        note="The Zenodo record contains IOB-tagged tokens (Text,Tag rows), not the scanned PDFs. "
+        "Extraction is measured on the re-joined token text: it tests reading, not OCR.",
+        files=files,
     )
-    status = "extracted" if extracted else "kept as IOB.rar (no RAR-capable tar found)"
-    return f"IOB annotations {status}"
+    return f"{len(files)} IOB annotation files (text only, no OCR)"
 
 
 # ---------------------------------------------------------------- Kaggle
 
 
 def kaggle_credentials_present() -> bool:
+    """KAGGLE_API_TOKEN is the supported way. The older credential forms the kaggle package
+    still accepts (username + key, or a token file in ~/.kaggle) are recognised too."""
     home = Path.home() / ".kaggle"
     return bool(
-        (os.environ.get("KAGGLE_USERNAME") and os.environ.get("KAGGLE_KEY"))
-        or os.environ.get("KAGGLE_API_TOKEN")
-        or (home / "kaggle.json").exists()
+        os.environ.get("KAGGLE_API_TOKEN")
+        or (os.environ.get("KAGGLE_USERNAME") and os.environ.get("KAGGLE_KEY"))
         or (home / "access_token").exists()
+        or (home / "kaggle.json").exists()
     )
 
 
-def kaggle(*args: str) -> None:
-    exe = shutil.which("kaggle")
-    if exe is None:
-        raise RuntimeError("kaggle CLI not found (it is a dev dependency: run `uv sync`)")
-    subprocess.run([exe, *args], check=True, stdout=subprocess.DEVNULL)
+def kaggle_api() -> Any:
+    """An authenticated Kaggle client. The library reads KAGGLE_API_TOKEN itself."""
+    from kaggle.api.kaggle_api_extended import KaggleApi  # imported late: optional source
+
+    api = KaggleApi()
+    api.authenticate()
+    return api
 
 
 def fetch_company_documents(limit: int) -> str:
-    target = RAW_DIR / "company_documents"
-    full = target / "_full"
-    kaggle("datasets", "download", "-d", COMPANY_DOCS, "-p", str(full), "--unzip", "--quiet")
-    invoices = sorted(p for p in full.rglob("*.pdf") if "invoice" in str(p).lower())
-    orders = sorted(p for p in full.rglob("*.pdf") if "purchase" in str(p).lower())
-    rng = random.Random(SEED)
-    sample = rng.sample(invoices, min(limit, len(invoices)))
-    sample += rng.sample(orders, min(limit // 4, len(orders)))
-    files = []
-    for path in sample:
-        rel = path.relative_to(full)
-        out = target / rel
-        out.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(path, out)
-        files.append(rel.as_posix())
-    shutil.rmtree(full)
+    target = fresh_dir(RAW_DIR / "company_documents")
+    with tempfile.TemporaryDirectory() as tmp:  # the full download never lands in data/raw/
+        kaggle_api().dataset_download_files(COMPANY_DOCS, path=tmp, quiet=True, unzip=True)
+        full = Path(tmp)
+        invoices = sorted(p for p in full.rglob("*.pdf") if "invoice" in str(p).lower())
+        orders = sorted(p for p in full.rglob("*.pdf") if "purchase" in str(p).lower())
+        rng = random.Random(SEED)
+        # Mostly invoices (what we extract), plus some purchase orders for contrast.
+        n_orders = min(limit // 4, len(orders))
+        sample = rng.sample(invoices, min(limit - n_orders, len(invoices)))
+        sample += rng.sample(orders, n_orders)
+        files = []
+        for path in sample:
+            rel = path.relative_to(full)
+            (target / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(path, target / rel)
+            files.append(rel.as_posix())
     write_manifest(
         target,
         source="Company Documents Dataset (Kaggle)",
@@ -237,30 +285,51 @@ def fetch_company_documents(limit: int) -> str:
         citation="Ayoub Cherguelaine, Company Documents Dataset, Kaggle (2024)",
         files=files,
     )
-    return f"{len(files)} PDFs"
+    return f"{len(files)} PDFs ({len(files) - n_orders} invoices, {n_orders} purchase orders)"
 
 
 def fetch_invoice_images(limit: int) -> str:
-    target = RAW_DIR / "invoice_images_ocr"
-    target.mkdir(parents=True, exist_ok=True)
-    kaggle("datasets", "download", INVOICE_IMAGES, "-f", INVOICE_IMAGES_CSV, "-p", str(target))
-    # The CSV annotates batch1_1's images, which are numbered batch1-0001.jpg onwards.
+    target = fresh_dir(RAW_DIR / "invoice_images_ocr")
+    api = kaggle_api()
+    with tempfile.TemporaryDirectory() as tmp:
+        api.dataset_download_file(INVOICE_IMAGES, INVOICE_IMAGES_CSV, path=tmp, quiet=True)
+        csv_path = next(Path(tmp).rglob("*.csv"))
+        with csv_path.open(encoding="utf-8", newline="") as f:
+            reader = csv.DictReader(f)
+            columns = list(reader.fieldnames or [])
+            rows = list(reader)
+    # Sample from the images the CSV actually annotates; keep their rows unchanged.
     rng = random.Random(SEED)
-    numbers = sorted(rng.sample(range(1, 501), limit))
-    files = [Path(INVOICE_IMAGES_CSV).name]
-    for n in numbers:
-        member = f"{INVOICE_IMAGES_DIR}/batch1-{n:04d}.jpg"
-        kaggle("datasets", "download", INVOICE_IMAGES, "-f", member, "-p", str(target))
-        files.append(Path(member).name)
+    sample = sorted(rng.sample(rows, min(limit, len(rows))), key=lambda r: r["File Name"])
+    with (target / "annotations_sample.csv").open("w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=columns)
+        writer.writeheader()
+        writer.writerows(sample)
+    images = target / "images"
+    for row in sample:
+        member = f"{INVOICE_IMAGES_DIR}/{row['File Name']}"
+        api.dataset_download_file(INVOICE_IMAGES, member, path=str(images), quiet=True)
+    # The library mirrors the dataset's folders; flatten to images/<file>.
+    for path in list(images.rglob("*.jpg")):
+        if path.parent != images:
+            path.replace(images / path.name)
+    for folder in sorted((p for p in images.rglob("*") if p.is_dir()), reverse=True):
+        folder.rmdir()
+    files = ["annotations_sample.csv"] + [f"images/{r['File Name']}" for r in sample]
+    missing = [f for f in files if not (target / f).exists()]
+    if missing:
+        raise RuntimeError(f"{len(missing)} sampled files missing after download: {missing[:3]}")
     write_manifest(
         target,
-        source="High-Quality Invoice Images for OCR (Kaggle), batch_1 with annotations",
+        source="High-Quality Invoice Images for OCR (Kaggle), batch_1",
         url=f"https://www.kaggle.com/datasets/{INVOICE_IMAGES}",
         license="Open Database License (ODbL)",
         citation="Osama Hosam Abdellatif, High-Quality Invoice Images for OCR, Kaggle",
+        note=f"annotations_sample.csv holds the published rows of {INVOICE_IMAGES_CSV} "
+        "(File Name, Json Data, OCRed Text) for the sampled images only, unchanged.",
         files=files,
     )
-    return f"{limit} images + annotation CSV"
+    return f"{len(sample)} images + their published annotation rows"
 
 
 # ---------------------------------------------------------------- main
@@ -278,7 +347,7 @@ def main() -> int:
     client = httpx.Client(timeout=120)
     jobs: dict[str, tuple[bool, Callable[[], str]]] = {
         "fatura": (False, lambda: fetch_fatura(args.limit, client)),
-        "midd": (False, lambda: fetch_midd(client)),
+        "midd": (False, lambda: fetch_midd(args.limit, client)),
         "company_documents": (True, lambda: fetch_company_documents(args.limit)),
         "invoice_images": (True, lambda: fetch_invoice_images(args.limit)),
     }
@@ -287,13 +356,13 @@ def main() -> int:
         if name not in wanted:
             continue
         if needs_kaggle and not kaggle_credentials_present():
-            print(f"[skip] {name}: no Kaggle credentials (see the docstring of data/download.py)")
+            print(f"[skip] {name}: no Kaggle credentials; set KAGGLE_API_TOKEN (see docstring)")
             continue
         try:
             print(f"[ok]   {name}: {job()}")
         except Exception as exc:  # report and continue with the other sources
             failures += 1
-            print(f"[fail] {name}: {exc.__class__.__name__}: {exc}", file=sys.stderr)
+            print(f"[fail] {name}: {exc.__class__.__name__}: {redact(str(exc))}", file=sys.stderr)
     return 1 if failures else 0
 
 
