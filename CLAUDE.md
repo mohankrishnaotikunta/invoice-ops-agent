@@ -31,8 +31,10 @@ LLM: Ollama locally by default (`qwen2.5:7b`); Claude API via the Anthropic SDK 
 ## Repo layout
 ```
 app/        FastAPI app, config, llm client, extraction, checks, contracts, LangGraph workflow
+migrations/ Alembic migrations (alembic.ini at the root)
 mock_erp/   separate flaky FastAPI service (POs, receipts, vendors, payments)
 ui/         Streamlit review queue + dashboard (talks only to the API, never to the DB)
+scripts/    one-off developer scripts (smoke tests, accuracy reports)
 data/       seed.py, generate_invoices.py, download.py, golden/ answer keys, contracts/
 config/     tenants/<tenant>.yaml
 evals/      run_eval.py, report.md

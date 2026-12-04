@@ -57,7 +57,13 @@ TASKS: dict[str, tuple[str, Callable[[], int]]] = {
         "ask the configured LLM for one JSON object",
         lambda: run(["uv", "run", "python", "scripts/smoke_llm.py"]),
     ),
-    "seed": ("migrate + seed DB, generate invoices", not_yet("Phase 1")),
+    "seed": (
+        "migrate + seed DB (resets demo data)",
+        lambda: run(
+            ["uv", "run", "alembic", "upgrade", "head"],
+            ["uv", "run", "python", "data/seed.py"],
+        ),
+    ),
     "run-all": ("process every invoice in data/invoices/", not_yet("Phase 7")),
     "eval": ("run the eval harness, write evals/report.md", not_yet("Phase 10")),
 }
