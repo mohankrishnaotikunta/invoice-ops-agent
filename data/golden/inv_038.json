@@ -1,0 +1,30 @@
+{
+  "file": "inv_038.pdf",
+  "file_sha256": "b9025fa85627c3dcebaf9c865c51f858e4200863750b122e38373410c6773ede",
+  "source": "synthetic",
+  "layout": "B",
+  "vendor_code": "V002",
+  "scenario": "clean",
+  "expected_outcome": "auto_approve",
+  "expected_exception_types": [],
+  "expected_fields": {
+    "vendor_name": "Catawba Medical Products",
+    "invoice_number": "6817",
+    "invoice_date": "2026-10-11",
+    "po_number": "PO-2026-0009",
+    "lines": [
+      {
+        "sku": "ALC-PAD-200",
+        "description": "Alcohol prep pads, box of 200",
+        "quantity": 20,
+        "unit_price": "3.24",
+        "line_total": "64.80"
+      }
+    ],
+    "subtotal": "64.80",
+    "tax": "0.00",
+    "total": "64.80",
+    "remit_to_bank_last4": "2439"
+  },
+  "notes": ""
+}

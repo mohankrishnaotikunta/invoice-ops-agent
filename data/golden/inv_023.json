@@ -1,0 +1,30 @@
+{
+  "file": "inv_023.pdf",
+  "file_sha256": "bcd4418dd121538c92011eba2957fee8a65b23d273b78002d44d138f5efeb93c",
+  "source": "synthetic",
+  "layout": "B",
+  "vendor_code": "V002",
+  "scenario": "clean",
+  "expected_outcome": "auto_approve",
+  "expected_exception_types": [],
+  "expected_fields": {
+    "vendor_name": "Catawba Medical Products",
+    "invoice_number": "6786",
+    "invoice_date": "2026-08-15",
+    "po_number": "PO-2026-0006",
+    "lines": [
+      {
+        "sku": "GLV-SUR-7",
+        "description": "Sterile surgical gloves, size 7, pair",
+        "quantity": 100,
+        "unit_price": "1.41",
+        "line_total": "141.00"
+      }
+    ],
+    "subtotal": "141.00",
+    "tax": "0.00",
+    "total": "141.00",
+    "remit_to_bank_last4": "2439"
+  },
+  "notes": ""
+}

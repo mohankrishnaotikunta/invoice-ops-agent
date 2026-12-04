@@ -1,0 +1,37 @@
+{
+  "file": "inv_033.pdf",
+  "file_sha256": "1f2d35538c1c9a524e54cefdc8d1ceb1b4902a1ccca50bbbc89b4f89e4c70f2b",
+  "source": "synthetic",
+  "layout": "A",
+  "vendor_code": "V007",
+  "scenario": "clean",
+  "expected_outcome": "auto_approve",
+  "expected_exception_types": [],
+  "expected_fields": {
+    "vendor_name": "Outer Banks Respiratory",
+    "invoice_number": "INV-07108",
+    "invoice_date": "2026-11-17",
+    "po_number": "PO-2026-0035",
+    "lines": [
+      {
+        "sku": "MSK-SUR-50",
+        "description": "Surgical face masks, level 2, box of 50",
+        "quantity": 250,
+        "unit_price": "12.08",
+        "line_total": "3020.00"
+      },
+      {
+        "sku": "GWN-ISO-L",
+        "description": "Isolation gown, level 2, large",
+        "quantity": 25,
+        "unit_price": "2.32",
+        "line_total": "58.00"
+      }
+    ],
+    "subtotal": "3078.00",
+    "tax": "0.00",
+    "total": "3078.00",
+    "remit_to_bank_last4": "7440"
+  },
+  "notes": ""
+}

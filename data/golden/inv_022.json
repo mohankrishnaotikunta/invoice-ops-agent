@@ -1,0 +1,30 @@
+{
+  "file": "inv_022.pdf",
+  "file_sha256": "9738552a9536c614e5f573e1d834e87bd3e1308146618bb56a7a62e0ca3d99da",
+  "source": "synthetic",
+  "layout": "A",
+  "vendor_code": "V010",
+  "scenario": "clean",
+  "expected_outcome": "auto_approve",
+  "expected_exception_types": [],
+  "expected_fields": {
+    "vendor_name": "Crystal Coast Infusion Products",
+    "invoice_number": "INV-01609",
+    "invoice_date": "2026-11-08",
+    "po_number": "PO-2026-0050",
+    "lines": [
+      {
+        "sku": "NDL-25G-100",
+        "description": "Hypodermic needle 25G 1 in, box of 100",
+        "quantity": 200,
+        "unit_price": "8.01",
+        "line_total": "1602.00"
+      }
+    ],
+    "subtotal": "1602.00",
+    "tax": "0.00",
+    "total": "1602.00",
+    "remit_to_bank_last4": "9792"
+  },
+  "notes": ""
+}

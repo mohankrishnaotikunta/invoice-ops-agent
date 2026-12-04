@@ -1,0 +1,30 @@
+{
+  "file": "inv_040.pdf",
+  "file_sha256": "39c0197e3c184d5fe2ec3c38733e199cdc01b9b41fafda52d0a502ec67ca4f15",
+  "source": "synthetic",
+  "layout": "B",
+  "vendor_code": "V002",
+  "scenario": "clean",
+  "expected_outcome": "auto_approve",
+  "expected_exception_types": [],
+  "expected_fields": {
+    "vendor_name": "Catawba Medical Products",
+    "invoice_number": "6753",
+    "invoice_date": "2026-10-07",
+    "po_number": "PO-2026-0009",
+    "lines": [
+      {
+        "sku": "WND-HYD-4",
+        "description": "Hydrocolloid dressing 4x4 in, box of 10",
+        "quantity": 20,
+        "unit_price": "28.50",
+        "line_total": "570.00"
+      }
+    ],
+    "subtotal": "570.00",
+    "tax": "0.00",
+    "total": "570.00",
+    "remit_to_bank_last4": "2439"
+  },
+  "notes": ""
+}

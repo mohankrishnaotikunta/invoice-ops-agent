@@ -1,0 +1,30 @@
+{
+  "file": "inv_053.pdf",
+  "file_sha256": "342eef4fff15b34d9ae717d15ced16921b3af39211413f0f723a2c140ce552b0",
+  "source": "synthetic",
+  "layout": "A",
+  "vendor_code": "V010",
+  "scenario": "clean",
+  "expected_outcome": "auto_approve",
+  "expected_exception_types": [],
+  "expected_fields": {
+    "vendor_name": "Crystal Coast Infusion Products",
+    "invoice_number": "INV-01660",
+    "invoice_date": "2026-11-11",
+    "po_number": "PO-2026-0050",
+    "lines": [
+      {
+        "sku": "CTH-FOL-16",
+        "description": "Foley catheter 16Fr, each",
+        "quantity": 200,
+        "unit_price": "4.77",
+        "line_total": "954.00"
+      }
+    ],
+    "subtotal": "954.00",
+    "tax": "0.00",
+    "total": "954.00",
+    "remit_to_bank_last4": "9792"
+  },
+  "notes": ""
+}

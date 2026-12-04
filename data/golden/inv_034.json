@@ -1,0 +1,39 @@
+{
+  "file": "inv_034.pdf",
+  "file_sha256": "007a0947f8df14341cd17d2b36d098786a325c2daf5daf967b29b7209a6d8c90",
+  "source": "synthetic",
+  "layout": "A",
+  "vendor_code": "V010",
+  "scenario": "short_shipment",
+  "expected_outcome": "exception",
+  "expected_exception_types": [
+    "quantity_exceeds_received"
+  ],
+  "expected_fields": {
+    "vendor_name": "Crystal Coast Infusion Products",
+    "invoice_number": "INV-01557",
+    "invoice_date": "2026-09-09",
+    "po_number": "PO-2026-0047",
+    "lines": [
+      {
+        "sku": "NDL-25G-100",
+        "description": "Hypodermic needle 25G 1 in, box of 100",
+        "quantity": 200,
+        "unit_price": "8.01",
+        "line_total": "1602.00"
+      },
+      {
+        "sku": "SPC-CUP-100",
+        "description": "Specimen cups 4 oz, sterile, case of 100",
+        "quantity": 200,
+        "unit_price": "16.63",
+        "line_total": "3326.00"
+      }
+    ],
+    "subtotal": "4928.00",
+    "tax": "0.00",
+    "total": "4928.00",
+    "remit_to_bank_last4": "9792"
+  },
+  "notes": "NDL-25G-100: billed 200, received 133"
+}

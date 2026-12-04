@@ -1,0 +1,39 @@
+{
+  "file": "inv_042.pdf",
+  "file_sha256": "d5603b925810721fcb7c1017605bca6fbbb4fd4f065ae134648d2c54d35b43fe",
+  "source": "synthetic",
+  "layout": "A",
+  "vendor_code": "V004",
+  "scenario": "freight_surcharge",
+  "expected_outcome": "exception",
+  "expected_exception_types": [
+    "freight_charge"
+  ],
+  "expected_fields": {
+    "vendor_name": "Palmetto Barrier Products",
+    "invoice_number": "INV-05464",
+    "invoice_date": "2026-10-04",
+    "po_number": "PO-2026-0018",
+    "lines": [
+      {
+        "sku": "UND-PAD-150",
+        "description": "Underpads 23x36 in, case of 150",
+        "quantity": 10,
+        "unit_price": "40.12",
+        "line_total": "401.20"
+      },
+      {
+        "sku": null,
+        "description": "Freight and fuel surcharge",
+        "quantity": 1,
+        "unit_price": "161.90",
+        "line_total": "161.90"
+      }
+    ],
+    "subtotal": "563.10",
+    "tax": "0.00",
+    "total": "563.10",
+    "remit_to_bank_last4": "1107"
+  },
+  "notes": "freight line 161.90 not on PO PO-2026-0018"
+}

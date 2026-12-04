@@ -1,0 +1,33 @@
+{
+  "file": "inv_021.pdf",
+  "file_sha256": "2d0b17c48db024d187142659bb161b461b1cdd9029b444f98d60993d2250f603",
+  "source": "synthetic",
+  "layout": "A",
+  "vendor_code": "V001",
+  "scenario": "duplicate_reformatted",
+  "expected_outcome": "exception",
+  "expected_exception_types": [
+    "duplicate_invoice",
+    "po_not_open"
+  ],
+  "expected_fields": {
+    "vendor_name": "Blue Ridge Surgical Supply",
+    "invoice_number": "INV 4991",
+    "invoice_date": "2026-08-18",
+    "po_number": "PO-2026-0001",
+    "lines": [
+      {
+        "sku": "GLV-SUR-7",
+        "description": "Sterile surgical gloves, size 7, pair",
+        "quantity": 50,
+        "unit_price": "1.32",
+        "line_total": "66.00"
+      }
+    ],
+    "subtotal": "66.00",
+    "tax": "0.00",
+    "total": "66.00",
+    "remit_to_bank_last4": "2323"
+  },
+  "notes": "re-send of paid invoice INV-04991 (invoice id 1)"
+}

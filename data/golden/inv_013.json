@@ -1,0 +1,30 @@
+{
+  "file": "inv_013.pdf",
+  "file_sha256": "6b8438fe71bea4ee3325424cdca993dd4985950a5a98a39ca5b4ed568a1eddc5",
+  "source": "synthetic",
+  "layout": "C",
+  "vendor_code": "V003",
+  "scenario": "clean",
+  "expected_outcome": "auto_approve",
+  "expected_exception_types": [],
+  "expected_fields": {
+    "vendor_name": "TIDEWATER DIAGNOSTICS",
+    "invoice_number": "V003-004163",
+    "invoice_date": "2026-11-03",
+    "po_number": "PO-2026-0015",
+    "lines": [
+      {
+        "sku": "WND-HYD-4",
+        "description": "HYDROCOLLOID DRESSING 4X4 IN, BOX OF 10",
+        "quantity": 50,
+        "unit_price": "26.32",
+        "line_total": "1316.00"
+      }
+    ],
+    "subtotal": "1316.00",
+    "tax": "0.00",
+    "total": "1316.00",
+    "remit_to_bank_last4": "3164"
+  },
+  "notes": ""
+}

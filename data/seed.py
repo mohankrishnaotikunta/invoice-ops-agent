@@ -9,7 +9,7 @@ dates and reset ids give byte-identical data on every run, which the golden answ
 
 What gets created (all fictional):
 - 10 vendors, each with a bank account last-4 and a phone number on file.
-- 40 purchase orders (4 per vendor) with 1-4 lines each. Most are open; 5 are closed and paid;
+- 50 purchase orders (5 per vendor) with 1-4 lines each. Most are open; 5 are closed and paid;
   1 is cancelled.
 - Goods receipts: most lines fully received, ~12% short-shipped, some split into two
   deliveries, and 3 open POs with no receipt yet.
@@ -101,10 +101,10 @@ VENDORS: list[tuple[str, str]] = [
 INVOICE_NUMBER_FORMATS = ["INV-{n:05d}", "{n}", "{code}-{n:06d}"]
 
 QUANTITIES = [10, 20, 25, 40, 50, 100, 200, 250, 500]
-POS_PER_VENDOR = 4
+POS_PER_VENDOR = 5
 CLOSED_PO_VENDORS = [0, 2, 4, 6, 8]  # their oldest PO is closed and was paid
-CANCELLED_PO = (9, 1)  # (vendor index, PO index)
-NO_RECEIPT_POS = [(1, 3), (4, 3), (7, 3)]  # newest POs of these vendors: goods not arrived yet
+CANCELLED_PO = (9, 2)  # (vendor index, PO index)
+NO_RECEIPT_POS = [(1, 4), (4, 4), (7, 4)]  # newest POs of these vendors: goods not arrived yet
 SHORT_RATE = 0.12
 SPLIT_RATE = 0.10
 
@@ -179,7 +179,7 @@ def make_purchase_orders(
         price_factor = Decimal(str(rng.uniform(0.92, 1.08)))
         for p_idx in range(POS_PER_VENDOR):
             po_seq += 1
-            age_days = 100 - p_idx * 25 - rng.randint(0, 10)
+            age_days = 115 - p_idx * 22 - rng.randint(0, 8)  # 19..115 days before REFERENCE_DATE
             status = POStatus.OPEN
             if p_idx == 0 and v_idx in CLOSED_PO_VENDORS:
                 status = POStatus.CLOSED

@@ -1,0 +1,39 @@
+{
+  "file": "inv_015.pdf",
+  "file_sha256": "5c273ef07c15c202d27a832f4898567e53428a133cf9ae14bb018faf38c12ee7",
+  "source": "synthetic",
+  "layout": "A",
+  "vendor_code": "V001",
+  "scenario": "price_above_po",
+  "expected_outcome": "exception",
+  "expected_exception_types": [
+    "price_above_po"
+  ],
+  "expected_fields": {
+    "vendor_name": "Blue Ridge Surgical Supply",
+    "invoice_number": "INV-02529",
+    "invoice_date": "2026-10-28",
+    "po_number": "PO-2026-0004",
+    "lines": [
+      {
+        "sku": "IVC-20G-50",
+        "description": "IV catheter 20G, box of 50",
+        "quantity": 25,
+        "unit_price": "69.49",
+        "line_total": "1737.25"
+      },
+      {
+        "sku": "TUB-OXY-7",
+        "description": "Oxygen tubing 7 ft, each",
+        "quantity": 50,
+        "unit_price": "1.22",
+        "line_total": "61.00"
+      }
+    ],
+    "subtotal": "1798.25",
+    "tax": "0.00",
+    "total": "1798.25",
+    "remit_to_bank_last4": "2323"
+  },
+  "notes": "IVC-20G-50: invoiced 69.49 vs PO 61.15"
+}

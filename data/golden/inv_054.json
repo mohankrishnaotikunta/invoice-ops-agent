@@ -1,0 +1,32 @@
+{
+  "file": "inv_054.pdf",
+  "file_sha256": "7760ee3cbb1805230c335ea50a39862fba55c7444477e20ddef33fd5d6cd09e9",
+  "source": "synthetic",
+  "layout": "C",
+  "vendor_code": "V006",
+  "scenario": "wrong_total_math",
+  "expected_outcome": "exception",
+  "expected_exception_types": [
+    "total_mismatch"
+  ],
+  "expected_fields": {
+    "vendor_name": "YADKIN VALLEY CLINICAL SUPPLY",
+    "invoice_number": "V006-007533",
+    "invoice_date": "2026-11-21",
+    "po_number": "PO-2026-0030",
+    "lines": [
+      {
+        "sku": "ECG-ELC-600",
+        "description": "ECG ELECTRODES, CASE OF 600",
+        "quantity": 25,
+        "unit_price": "45.53",
+        "line_total": "1138.25"
+      }
+    ],
+    "subtotal": "1138.25",
+    "tax": "0.00",
+    "total": "1238.25",
+    "remit_to_bank_last4": "5280"
+  },
+  "notes": "printed total 1238.25 = subtotal + tax +100.00"
+}

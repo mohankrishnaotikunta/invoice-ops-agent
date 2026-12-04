@@ -1,0 +1,30 @@
+{
+  "file": "inv_044.pdf",
+  "file_sha256": "02365f89a77344e2bff36dbe636a9a4ff59c7a0e0cb650bae400cf1589cfc8e3",
+  "source": "synthetic",
+  "layout": "B",
+  "vendor_code": "V008",
+  "scenario": "clean",
+  "expected_outcome": "auto_approve",
+  "expected_exception_types": [],
+  "expected_fields": {
+    "vendor_name": "Haw River Lab Supply",
+    "invoice_number": "2110",
+    "invoice_date": "2026-09-22",
+    "po_number": "PO-2026-0038",
+    "lines": [
+      {
+        "sku": "GWN-ISO-L",
+        "description": "Isolation gown, level 2, large",
+        "quantity": 18,
+        "unit_price": "2.29",
+        "line_total": "41.22"
+      }
+    ],
+    "subtotal": "41.22",
+    "tax": "0.00",
+    "total": "41.22",
+    "remit_to_bank_last4": "1584"
+  },
+  "notes": ""
+}

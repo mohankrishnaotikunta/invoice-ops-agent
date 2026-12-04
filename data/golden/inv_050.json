@@ -1,0 +1,32 @@
+{
+  "file": "inv_050.pdf",
+  "file_sha256": "0b3c569c2b740b3eaae0499ad241c9e38671e6137a385ab0387658bc81aad0a4",
+  "source": "synthetic",
+  "layout": "C",
+  "vendor_code": "V003",
+  "scenario": "missing_po_number",
+  "expected_outcome": "exception",
+  "expected_exception_types": [
+    "missing_po"
+  ],
+  "expected_fields": {
+    "vendor_name": "TIDEWATER DIAGNOSTICS",
+    "invoice_number": "V003-004119",
+    "invoice_date": "2026-09-29",
+    "po_number": null,
+    "lines": [
+      {
+        "sku": "MSK-N95-20",
+        "description": "N95 RESPIRATORS, BOX OF 20",
+        "quantity": 100,
+        "unit_price": "24.05",
+        "line_total": "2405.00"
+      }
+    ],
+    "subtotal": "2405.00",
+    "tax": "0.00",
+    "total": "2405.00",
+    "remit_to_bank_last4": "3164"
+  },
+  "notes": "lines belong to PO-2026-0013, but no PO number is printed"
+}

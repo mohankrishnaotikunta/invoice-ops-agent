@@ -1,0 +1,37 @@
+{
+  "file": "inv_014.pdf",
+  "file_sha256": "22e31f7158c8132bada3c3c97535a16d1a40ba5e28ab744877606d0360f875bf",
+  "source": "synthetic",
+  "layout": "C",
+  "vendor_code": "V009",
+  "scenario": "clean",
+  "expected_outcome": "auto_approve",
+  "expected_exception_types": [],
+  "expected_fields": {
+    "vendor_name": "UWHARRIE WOUND CARE",
+    "invoice_number": "V009-001924",
+    "invoice_date": "2026-10-09",
+    "po_number": "PO-2026-0044",
+    "lines": [
+      {
+        "sku": "SHR-CNT-1Q",
+        "description": "SHARPS CONTAINER 1 QT, EACH",
+        "quantity": 250,
+        "unit_price": "2.50",
+        "line_total": "625.00"
+      },
+      {
+        "sku": "IVS-PRI-50",
+        "description": "IV PRIMARY ADMINISTRATION SET, CASE OF 50",
+        "quantity": 16,
+        "unit_price": "92.39",
+        "line_total": "1478.24"
+      }
+    ],
+    "subtotal": "2103.24",
+    "tax": "0.00",
+    "total": "2103.24",
+    "remit_to_bank_last4": "2693"
+  },
+  "notes": ""
+}

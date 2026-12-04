@@ -1,0 +1,54 @@
+{
+  "file": "inv_008.pdf",
+  "file_sha256": "39d17762cedd820e3a7bd131f75f414a5ddaf5c2d0bb13c95387e93e6bf1fd05",
+  "source": "synthetic",
+  "layout": "C",
+  "vendor_code": "V003",
+  "scenario": "duplicate_reformatted",
+  "expected_outcome": "exception",
+  "expected_exception_types": [
+    "duplicate_invoice",
+    "po_not_open"
+  ],
+  "expected_fields": {
+    "vendor_name": "TIDEWATER DIAGNOSTICS",
+    "invoice_number": "v003 001955",
+    "invoice_date": "2026-08-19",
+    "po_number": "PO-2026-0011",
+    "lines": [
+      {
+        "sku": "MSK-N95-20",
+        "description": "N95 RESPIRATORS, BOX OF 20",
+        "quantity": 500,
+        "unit_price": "24.05",
+        "line_total": "12025.00"
+      },
+      {
+        "sku": "WND-HYD-4",
+        "description": "HYDROCOLLOID DRESSING 4X4 IN, BOX OF 10",
+        "quantity": 500,
+        "unit_price": "26.32",
+        "line_total": "13160.00"
+      },
+      {
+        "sku": "GZE-4X4-200",
+        "description": "GAUZE SPONGES 4X4 IN, 12-PLY, PACK OF 200",
+        "quantity": 250,
+        "unit_price": "6.52",
+        "line_total": "1630.00"
+      },
+      {
+        "sku": "SPC-CUP-100",
+        "description": "SPECIMEN CUPS 4 OZ, STERILE, CASE OF 100",
+        "quantity": 10,
+        "unit_price": "15.84",
+        "line_total": "158.40"
+      }
+    ],
+    "subtotal": "26973.40",
+    "tax": "0.00",
+    "total": "26973.40",
+    "remit_to_bank_last4": "3164"
+  },
+  "notes": "re-send of paid invoice V003-001955 (invoice id 2)"
+}

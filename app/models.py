@@ -60,6 +60,21 @@ class Severity(StrEnum):
     CRITICAL = "critical"  # never auto-approvable
 
 
+class ExceptionType(StrEnum):
+    """Every problem type the checks can raise. The golden answer keys use these exact values."""
+
+    MISSING_PO = "missing_po"  # no PO number on the invoice
+    PO_NOT_FOUND = "po_not_found"
+    PO_NOT_OPEN = "po_not_open"  # closed or cancelled
+    QUANTITY_EXCEEDS_RECEIVED = "quantity_exceeds_received"  # billed more than was delivered
+    PRICE_ABOVE_PO = "price_above_po"
+    FREIGHT_CHARGE = "freight_charge"  # a charge with no PO line (freight, fuel, handling)
+    TOTAL_MISMATCH = "total_mismatch"  # the invoice's own arithmetic does not add up
+    DUPLICATE_INVOICE = "duplicate_invoice"
+    BANK_DETAILS_CHANGED = "bank_details_changed"
+    SUSPICIOUS_CONTENT = "suspicious_content"  # hidden or instruction-like text
+
+
 class ApprovalDecision(StrEnum):
     APPROVED = "approved"
     REJECTED = "rejected"

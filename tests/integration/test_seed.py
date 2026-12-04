@@ -47,7 +47,7 @@ def test_seed_counts_and_scenarios(session: Session) -> None:
     summary = seed(session)
 
     assert session.scalar(select(func.count()).select_from(Vendor)) == 10
-    assert session.scalar(select(func.count()).select_from(PurchaseOrder)) == 40
+    assert session.scalar(select(func.count()).select_from(PurchaseOrder)) == 50
     assert summary.short_lines >= 3
     assert summary.historical_invoices == 5
 

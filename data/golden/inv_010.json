@@ -1,0 +1,44 @@
+{
+  "file": "inv_010.pdf",
+  "file_sha256": "e242a6ecc26bc2ae812394d704767edad4091d2ba167bb97e666132583d6239c",
+  "source": "synthetic",
+  "layout": "A",
+  "vendor_code": "V007",
+  "scenario": "clean",
+  "expected_outcome": "auto_approve",
+  "expected_exception_types": [],
+  "expected_fields": {
+    "vendor_name": "Outer Banks Respiratory",
+    "invoice_number": "INV-07086",
+    "invoice_date": "2026-09-11",
+    "po_number": "PO-2026-0032",
+    "lines": [
+      {
+        "sku": "CHG-SWB-50",
+        "description": "Chlorhexidine swabsticks, box of 50",
+        "quantity": 250,
+        "unit_price": "24.59",
+        "line_total": "6147.50"
+      },
+      {
+        "sku": "MSK-SUR-50",
+        "description": "Surgical face masks, level 2, box of 50",
+        "quantity": 500,
+        "unit_price": "12.08",
+        "line_total": "6040.00"
+      },
+      {
+        "sku": "CTH-FOL-16",
+        "description": "Foley catheter 16Fr, each",
+        "quantity": 500,
+        "unit_price": "5.07",
+        "line_total": "2535.00"
+      }
+    ],
+    "subtotal": "14722.50",
+    "tax": "0.00",
+    "total": "14722.50",
+    "remit_to_bank_last4": "7440"
+  },
+  "notes": ""
+}

@@ -1,0 +1,30 @@
+{
+  "file": "inv_047.pdf",
+  "file_sha256": "450245066716e2aa4878b51d8cf901988e010727ae85e392542963295a67d05f",
+  "source": "synthetic",
+  "layout": "C",
+  "vendor_code": "V003",
+  "scenario": "clean",
+  "expected_outcome": "auto_approve",
+  "expected_exception_types": [],
+  "expected_fields": {
+    "vendor_name": "TIDEWATER DIAGNOSTICS",
+    "invoice_number": "V003-004221",
+    "invoice_date": "2026-09-28",
+    "po_number": "PO-2026-0013",
+    "lines": [
+      {
+        "sku": "SPC-CUP-100",
+        "description": "SPECIMEN CUPS 4 OZ, STERILE, CASE OF 100",
+        "quantity": 25,
+        "unit_price": "15.84",
+        "line_total": "396.00"
+      }
+    ],
+    "subtotal": "396.00",
+    "tax": "0.00",
+    "total": "396.00",
+    "remit_to_bank_last4": "3164"
+  },
+  "notes": ""
+}

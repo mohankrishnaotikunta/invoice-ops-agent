@@ -1,0 +1,30 @@
+{
+  "file": "inv_051.pdf",
+  "file_sha256": "ab100da2f6e0b94c82934e1396aa1170395118b7a8050a17a85f580ccc6a0eb6",
+  "source": "synthetic",
+  "layout": "A",
+  "vendor_code": "V010",
+  "scenario": "clean",
+  "expected_outcome": "auto_approve",
+  "expected_exception_types": [],
+  "expected_fields": {
+    "vendor_name": "Crystal Coast Infusion Products",
+    "invoice_number": "INV-01638",
+    "invoice_date": "2026-08-24",
+    "po_number": "PO-2026-0046",
+    "lines": [
+      {
+        "sku": "BLS-PRS-1",
+        "description": "Blood pressure cuff adult, reusable",
+        "quantity": 10,
+        "unit_price": "15.11",
+        "line_total": "151.10"
+      }
+    ],
+    "subtotal": "151.10",
+    "tax": "0.00",
+    "total": "151.10",
+    "remit_to_bank_last4": "9792"
+  },
+  "notes": ""
+}

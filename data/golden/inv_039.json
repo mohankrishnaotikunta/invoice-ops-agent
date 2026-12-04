@@ -1,0 +1,30 @@
+{
+  "file": "inv_039.pdf",
+  "file_sha256": "b2f90cbca98baaea461f6cb8e5e68714df09ead887204c9bfb581304f4afef82",
+  "source": "synthetic",
+  "layout": "C",
+  "vendor_code": "V003",
+  "scenario": "clean",
+  "expected_outcome": "auto_approve",
+  "expected_exception_types": [],
+  "expected_fields": {
+    "vendor_name": "TIDEWATER DIAGNOSTICS",
+    "invoice_number": "V003-004237",
+    "invoice_date": "2026-10-19",
+    "po_number": "PO-2026-0014",
+    "lines": [
+      {
+        "sku": "UND-PAD-150",
+        "description": "UNDERPADS 23X36 IN, CASE OF 150",
+        "quantity": 100,
+        "unit_price": "36.89",
+        "line_total": "3689.00"
+      }
+    ],
+    "subtotal": "3689.00",
+    "tax": "0.00",
+    "total": "3689.00",
+    "remit_to_bank_last4": "3164"
+  },
+  "notes": ""
+}

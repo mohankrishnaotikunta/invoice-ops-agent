@@ -2,7 +2,7 @@
 
     uv run python tasks.py <command>
 
-Commands: up, down, logs, test, lint, fmt, smoke, seed, run-all, eval.
+Commands: up, down, logs, test, lint, fmt, smoke, seed, download, run-all, eval.
 Each command prints what it runs, and exits with the failing step's exit code.
 """
 
@@ -58,11 +58,16 @@ TASKS: dict[str, tuple[str, Callable[[], int]]] = {
         lambda: run(["uv", "run", "python", "scripts/smoke_llm.py"]),
     ),
     "seed": (
-        "migrate + seed DB (resets demo data)",
+        "migrate + seed DB (resets demo data), generate invoices + golden keys",
         lambda: run(
             ["uv", "run", "alembic", "upgrade", "head"],
             ["uv", "run", "python", "data/seed.py"],
+            ["uv", "run", "python", "data/generate_invoices.py"],
         ),
+    ),
+    "download": (
+        "fetch public dataset samples into data/raw/",
+        lambda: run(["uv", "run", "python", "data/download.py"]),
     ),
     "run-all": ("process every invoice in data/invoices/", not_yet("Phase 7")),
     "eval": ("run the eval harness, write evals/report.md", not_yet("Phase 10")),

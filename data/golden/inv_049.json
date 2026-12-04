@@ -1,0 +1,30 @@
+{
+  "file": "inv_049.pdf",
+  "file_sha256": "30f8fd6615e9dcb74bbeb07f3fbe4bd9c49150f946b458d99d085388f0ecbcb0",
+  "source": "synthetic",
+  "layout": "B",
+  "vendor_code": "V008",
+  "scenario": "clean",
+  "expected_outcome": "auto_approve",
+  "expected_exception_types": [],
+  "expected_fields": {
+    "vendor_name": "Haw River Lab Supply",
+    "invoice_number": "2114",
+    "invoice_date": "2026-08-09",
+    "po_number": "PO-2026-0036",
+    "lines": [
+      {
+        "sku": "SHR-CNT-5Q",
+        "description": "Sharps container 5 qt, each",
+        "quantity": 500,
+        "unit_price": "7.36",
+        "line_total": "3680.00"
+      }
+    ],
+    "subtotal": "3680.00",
+    "tax": "0.00",
+    "total": "3680.00",
+    "remit_to_bank_last4": "1584"
+  },
+  "notes": ""
+}

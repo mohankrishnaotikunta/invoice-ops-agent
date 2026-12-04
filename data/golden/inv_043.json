@@ -1,0 +1,37 @@
+{
+  "file": "inv_043.pdf",
+  "file_sha256": "2916021d99cb61251eb7d64c582b265c08c2c362ebe4064e2fad2abf6be9e3d9",
+  "source": "synthetic",
+  "layout": "A",
+  "vendor_code": "V010",
+  "scenario": "clean",
+  "expected_outcome": "auto_approve",
+  "expected_exception_types": [],
+  "expected_fields": {
+    "vendor_name": "Crystal Coast Infusion Products",
+    "invoice_number": "INV-01598",
+    "invoice_date": "2026-08-11",
+    "po_number": "PO-2026-0046",
+    "lines": [
+      {
+        "sku": "GZE-4X4-200",
+        "description": "Gauze sponges 4x4 in, 12-ply, pack of 200",
+        "quantity": 20,
+        "unit_price": "6.84",
+        "line_total": "136.80"
+      },
+      {
+        "sku": "GLV-NIT-M",
+        "description": "Nitrile exam gloves, medium, box of 100",
+        "quantity": 10,
+        "unit_price": "8.52",
+        "line_total": "85.20"
+      }
+    ],
+    "subtotal": "222.00",
+    "tax": "0.00",
+    "total": "222.00",
+    "remit_to_bank_last4": "9792"
+  },
+  "notes": ""
+}

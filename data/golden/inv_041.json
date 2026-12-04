@@ -1,0 +1,30 @@
+{
+  "file": "inv_041.pdf",
+  "file_sha256": "31332c3d08ed41a7689cf20de95315c6718ef7fb22f10394cca432cd7fb53495",
+  "source": "synthetic",
+  "layout": "C",
+  "vendor_code": "V006",
+  "scenario": "clean",
+  "expected_outcome": "auto_approve",
+  "expected_exception_types": [],
+  "expected_fields": {
+    "vendor_name": "YADKIN VALLEY CLINICAL SUPPLY",
+    "invoice_number": "V006-007606",
+    "invoice_date": "2026-11-09",
+    "po_number": "PO-2026-0030",
+    "lines": [
+      {
+        "sku": "CTH-FOL-16",
+        "description": "FOLEY CATHETER 16FR, EACH",
+        "quantity": 20,
+        "unit_price": "4.76",
+        "line_total": "95.20"
+      }
+    ],
+    "subtotal": "95.20",
+    "tax": "0.00",
+    "total": "95.20",
+    "remit_to_bank_last4": "5280"
+  },
+  "notes": ""
+}

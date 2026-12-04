@@ -1,0 +1,37 @@
+{
+  "file": "inv_020.pdf",
+  "file_sha256": "8fd88154a831c5998b1687261450e6856f8db0c925168e115a6b5c11367b7145",
+  "source": "synthetic",
+  "layout": "C",
+  "vendor_code": "V009",
+  "scenario": "clean",
+  "expected_outcome": "auto_approve",
+  "expected_exception_types": [],
+  "expected_fields": {
+    "vendor_name": "UWHARRIE WOUND CARE",
+    "invoice_number": "V009-001972",
+    "invoice_date": "2026-09-25",
+    "po_number": "PO-2026-0043",
+    "lines": [
+      {
+        "sku": "ECG-ELC-600",
+        "description": "ECG ELECTRODES, CASE OF 600",
+        "quantity": 8,
+        "unit_price": "43.31",
+        "line_total": "346.48"
+      },
+      {
+        "sku": "GZE-4X4-200",
+        "description": "GAUZE SPONGES 4X4 IN, 12-PLY, PACK OF 200",
+        "quantity": 500,
+        "unit_price": "6.50",
+        "line_total": "3250.00"
+      }
+    ],
+    "subtotal": "3596.48",
+    "tax": "0.00",
+    "total": "3596.48",
+    "remit_to_bank_last4": "2693"
+  },
+  "notes": ""
+}

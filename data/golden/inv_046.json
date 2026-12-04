@@ -1,0 +1,32 @@
+{
+  "file": "inv_046.pdf",
+  "file_sha256": "67965db6dc9709dcfdc9fd38fdbe5b57dd943989de24f12125029a25bff204da",
+  "source": "synthetic",
+  "layout": "C",
+  "vendor_code": "V006",
+  "scenario": "missing_po_number",
+  "expected_outcome": "exception",
+  "expected_exception_types": [
+    "missing_po"
+  ],
+  "expected_fields": {
+    "vendor_name": "YADKIN VALLEY CLINICAL SUPPLY",
+    "invoice_number": "V006-007571",
+    "invoice_date": "2026-08-31",
+    "po_number": null,
+    "lines": [
+      {
+        "sku": "CHG-SWB-50",
+        "description": "CHLORHEXIDINE SWABSTICKS, BOX OF 50",
+        "quantity": 40,
+        "unit_price": "23.07",
+        "line_total": "922.80"
+      }
+    ],
+    "subtotal": "922.80",
+    "tax": "0.00",
+    "total": "922.80",
+    "remit_to_bank_last4": "5280"
+  },
+  "notes": "lines belong to PO-2026-0027, but no PO number is printed"
+}

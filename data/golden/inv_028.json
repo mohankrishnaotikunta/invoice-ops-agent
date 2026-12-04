@@ -1,0 +1,46 @@
+{
+  "file": "inv_028.pdf",
+  "file_sha256": "a3851e2990ebbb585e21f91eb08df75ac1e77ef7dc7162dd6c1041a090949438",
+  "source": "synthetic",
+  "layout": "A",
+  "vendor_code": "V007",
+  "scenario": "price_above_po",
+  "expected_outcome": "exception",
+  "expected_exception_types": [
+    "price_above_po"
+  ],
+  "expected_fields": {
+    "vendor_name": "Outer Banks Respiratory",
+    "invoice_number": "INV-07023",
+    "invoice_date": "2026-10-19",
+    "po_number": "PO-2026-0034",
+    "lines": [
+      {
+        "sku": "GZE-4X4-200",
+        "description": "Gauze sponges 4x4 in, 12-ply, pack of 200",
+        "quantity": 25,
+        "unit_price": "7.98",
+        "line_total": "199.50"
+      },
+      {
+        "sku": "CTH-FOL-16",
+        "description": "Foley catheter 16Fr, each",
+        "quantity": 500,
+        "unit_price": "5.07",
+        "line_total": "2535.00"
+      },
+      {
+        "sku": "SHR-CNT-1Q",
+        "description": "Sharps container 1 qt, each",
+        "quantity": 500,
+        "unit_price": "2.80",
+        "line_total": "1400.00"
+      }
+    ],
+    "subtotal": "4134.50",
+    "tax": "0.00",
+    "total": "4134.50",
+    "remit_to_bank_last4": "7440"
+  },
+  "notes": "GZE-4X4-200: invoiced 7.98 vs PO 7.28"
+}

@@ -1,0 +1,39 @@
+{
+  "file": "inv_055.pdf",
+  "file_sha256": "476561f5d52ca5f4fe289929461ccbc2b37458bacdb17e867a72abf9ed4603e6",
+  "source": "synthetic",
+  "layout": "C",
+  "vendor_code": "V006",
+  "scenario": "bank_mismatch",
+  "expected_outcome": "exception",
+  "expected_exception_types": [
+    "bank_details_changed"
+  ],
+  "expected_fields": {
+    "vendor_name": "YADKIN VALLEY CLINICAL SUPPLY",
+    "invoice_number": "V006-007599",
+    "invoice_date": "2026-08-18",
+    "po_number": "PO-2026-0026",
+    "lines": [
+      {
+        "sku": "ECG-ELC-600",
+        "description": "ECG ELECTRODES, CASE OF 600",
+        "quantity": 10,
+        "unit_price": "45.53",
+        "line_total": "455.30"
+      },
+      {
+        "sku": "MSK-N95-20",
+        "description": "N95 RESPIRATORS, BOX OF 20",
+        "quantity": 10,
+        "unit_price": "25.19",
+        "line_total": "251.90"
+      }
+    ],
+    "subtotal": "707.20",
+    "tax": "0.00",
+    "total": "707.20",
+    "remit_to_bank_last4": "5119"
+  },
+  "notes": "remit-to account ...5119, vendor record ...5280"
+}

@@ -1,0 +1,30 @@
+{
+  "file": "inv_019.pdf",
+  "file_sha256": "8ceab4ddaee75d451100f95148ec9d38fdea13c22bd723f2adf5b45b1a84f7ff",
+  "source": "synthetic",
+  "layout": "B",
+  "vendor_code": "V005",
+  "scenario": "clean",
+  "expected_outcome": "auto_approve",
+  "expected_exception_types": [],
+  "expected_fields": {
+    "vendor_name": "Sandhills Sterile Packaging",
+    "invoice_number": "6774",
+    "invoice_date": "2026-10-12",
+    "po_number": "PO-2026-0024",
+    "lines": [
+      {
+        "sku": "MSK-SUR-50",
+        "description": "Surgical face masks, level 2, box of 50",
+        "quantity": 50,
+        "unit_price": "10.88",
+        "line_total": "544.00"
+      }
+    ],
+    "subtotal": "544.00",
+    "tax": "0.00",
+    "total": "544.00",
+    "remit_to_bank_last4": "3761"
+  },
+  "notes": ""
+}

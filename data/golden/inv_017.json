@@ -1,0 +1,53 @@
+{
+  "file": "inv_017.pdf",
+  "file_sha256": "f0c05fc85aab1f13696e0b2285447d57086dcb51350f461713e00d962ba4bd9b",
+  "source": "synthetic",
+  "layout": "A",
+  "vendor_code": "V004",
+  "scenario": "bank_mismatch",
+  "expected_outcome": "exception",
+  "expected_exception_types": [
+    "bank_details_changed"
+  ],
+  "expected_fields": {
+    "vendor_name": "Palmetto Barrier Products",
+    "invoice_number": "INV-05485",
+    "invoice_date": "2026-08-15",
+    "po_number": "PO-2026-0016",
+    "lines": [
+      {
+        "sku": "MSK-SUR-50",
+        "description": "Surgical face masks, level 2, box of 50",
+        "quantity": 50,
+        "unit_price": "11.76",
+        "line_total": "588.00"
+      },
+      {
+        "sku": "TUB-OXY-7",
+        "description": "Oxygen tubing 7 ft, each",
+        "quantity": 250,
+        "unit_price": "1.31",
+        "line_total": "327.50"
+      },
+      {
+        "sku": "UND-PAD-150",
+        "description": "Underpads 23x36 in, case of 150",
+        "quantity": 500,
+        "unit_price": "40.12",
+        "line_total": "20060.00"
+      },
+      {
+        "sku": "SAL-FLU-10",
+        "description": "Saline flush syringe 10 mL, box of 30",
+        "quantity": 200,
+        "unit_price": "13.02",
+        "line_total": "2604.00"
+      }
+    ],
+    "subtotal": "23579.50",
+    "tax": "0.00",
+    "total": "23579.50",
+    "remit_to_bank_last4": "2859"
+  },
+  "notes": "remit-to account ...2859, vendor record ...1107"
+}

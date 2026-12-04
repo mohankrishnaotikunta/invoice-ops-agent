@@ -1,0 +1,39 @@
+{
+  "file": "inv_012.pdf",
+  "file_sha256": "853d903ab2c1f67b3f6401fc2aa6724b8a5bddfa2ddbe950e74b9e3680999ea7",
+  "source": "synthetic",
+  "layout": "B",
+  "vendor_code": "V008",
+  "scenario": "freight_surcharge",
+  "expected_outcome": "exception",
+  "expected_exception_types": [
+    "freight_charge"
+  ],
+  "expected_fields": {
+    "vendor_name": "Haw River Lab Supply",
+    "invoice_number": "2035",
+    "invoice_date": "2026-10-14",
+    "po_number": "PO-2026-0039",
+    "lines": [
+      {
+        "sku": "SYR-3ML-100",
+        "description": "Syringe 3 mL luer lock, box of 100",
+        "quantity": 10,
+        "unit_price": "15.57",
+        "line_total": "155.70"
+      },
+      {
+        "sku": null,
+        "description": "Freight and fuel surcharge",
+        "quantity": 1,
+        "unit_price": "101.49",
+        "line_total": "101.49"
+      }
+    ],
+    "subtotal": "257.19",
+    "tax": "0.00",
+    "total": "257.19",
+    "remit_to_bank_last4": "1584"
+  },
+  "notes": "freight line 101.49 not on PO PO-2026-0039"
+}

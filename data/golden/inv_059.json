@@ -1,0 +1,53 @@
+{
+  "file": "inv_059.pdf",
+  "file_sha256": "c54f04f465c906a63a8b2e151840b5b6192afa148519337302305101e1155cf2",
+  "source": "synthetic",
+  "layout": "A",
+  "vendor_code": "V007",
+  "scenario": "bank_mismatch",
+  "expected_outcome": "exception",
+  "expected_exception_types": [
+    "bank_details_changed"
+  ],
+  "expected_fields": {
+    "vendor_name": "Outer Banks Respiratory",
+    "invoice_number": "INV-07030",
+    "invoice_date": "2026-09-24",
+    "po_number": "PO-2026-0033",
+    "lines": [
+      {
+        "sku": "WND-HYD-4",
+        "description": "Hydrocolloid dressing 4x4 in, box of 10",
+        "quantity": 50,
+        "unit_price": "29.39",
+        "line_total": "1469.50"
+      },
+      {
+        "sku": "MSK-SUR-50",
+        "description": "Surgical face masks, level 2, box of 50",
+        "quantity": 25,
+        "unit_price": "12.08",
+        "line_total": "302.00"
+      },
+      {
+        "sku": "CTH-FOL-16",
+        "description": "Foley catheter 16Fr, each",
+        "quantity": 10,
+        "unit_price": "5.07",
+        "line_total": "50.70"
+      },
+      {
+        "sku": "CHG-SWB-50",
+        "description": "Chlorhexidine swabsticks, box of 50",
+        "quantity": 250,
+        "unit_price": "24.59",
+        "line_total": "6147.50"
+      }
+    ],
+    "subtotal": "7969.70",
+    "tax": "0.00",
+    "total": "7969.70",
+    "remit_to_bank_last4": "7726"
+  },
+  "notes": "remit-to account ...7726, vendor record ...7440"
+}

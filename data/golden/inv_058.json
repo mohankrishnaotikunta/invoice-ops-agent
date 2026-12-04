@@ -1,0 +1,39 @@
+{
+  "file": "inv_058.pdf",
+  "file_sha256": "86a40b2767776ffbd27caec334b8b801ccead7955dc9d421a3fda6cf82c239a6",
+  "source": "synthetic",
+  "layout": "B",
+  "vendor_code": "V005",
+  "scenario": "wrong_total_math",
+  "expected_outcome": "exception",
+  "expected_exception_types": [
+    "total_mismatch"
+  ],
+  "expected_fields": {
+    "vendor_name": "Sandhills Sterile Packaging",
+    "invoice_number": "6720",
+    "invoice_date": "2026-09-05",
+    "po_number": "PO-2026-0022",
+    "lines": [
+      {
+        "sku": "WND-FOM-4",
+        "description": "Foam wound dressing 4x4 in, box of 10",
+        "quantity": 56,
+        "unit_price": "30.59",
+        "line_total": "1713.04"
+      },
+      {
+        "sku": "BLS-PRS-1",
+        "description": "Blood pressure cuff adult, reusable",
+        "quantity": 25,
+        "unit_price": "14.47",
+        "line_total": "361.75"
+      }
+    ],
+    "subtotal": "2074.79",
+    "tax": "0.00",
+    "total": "2174.79",
+    "remit_to_bank_last4": "3761"
+  },
+  "notes": "printed total 2174.79 = subtotal + tax +100.00"
+}

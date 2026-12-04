@@ -1,0 +1,51 @@
+{
+  "file": "inv_037.pdf",
+  "file_sha256": "9339dcfdeb5821610b7f28330b78e4a825ad84ea6dc2c797a826196b9075e495",
+  "source": "synthetic",
+  "layout": "A",
+  "vendor_code": "V004",
+  "scenario": "clean",
+  "expected_outcome": "auto_approve",
+  "expected_exception_types": [],
+  "expected_fields": {
+    "vendor_name": "Palmetto Barrier Products",
+    "invoice_number": "INV-05511",
+    "invoice_date": "2026-10-22",
+    "po_number": "PO-2026-0019",
+    "lines": [
+      {
+        "sku": "SAL-FLU-10",
+        "description": "Saline flush syringe 10 mL, box of 30",
+        "quantity": 500,
+        "unit_price": "13.02",
+        "line_total": "6510.00"
+      },
+      {
+        "sku": "GLV-NIT-M",
+        "description": "Nitrile exam gloves, medium, box of 100",
+        "quantity": 25,
+        "unit_price": "8.82",
+        "line_total": "220.50"
+      },
+      {
+        "sku": "TUB-OXY-7",
+        "description": "Oxygen tubing 7 ft, each",
+        "quantity": 500,
+        "unit_price": "1.31",
+        "line_total": "655.00"
+      },
+      {
+        "sku": "MSK-SUR-50",
+        "description": "Surgical face masks, level 2, box of 50",
+        "quantity": 200,
+        "unit_price": "11.76",
+        "line_total": "2352.00"
+      }
+    ],
+    "subtotal": "9737.50",
+    "tax": "0.00",
+    "total": "9737.50",
+    "remit_to_bank_last4": "1107"
+  },
+  "notes": ""
+}

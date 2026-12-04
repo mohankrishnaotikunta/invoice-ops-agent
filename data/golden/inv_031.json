@@ -1,0 +1,30 @@
+{
+  "file": "inv_031.pdf",
+  "file_sha256": "11c02fe070e7e679f052450c6e84ad7e73f67be79988c291ad7f5f72b272a886",
+  "source": "synthetic",
+  "layout": "B",
+  "vendor_code": "V005",
+  "scenario": "clean",
+  "expected_outcome": "auto_approve",
+  "expected_exception_types": [],
+  "expected_fields": {
+    "vendor_name": "Sandhills Sterile Packaging",
+    "invoice_number": "6801",
+    "invoice_date": "2026-09-14",
+    "po_number": "PO-2026-0022",
+    "lines": [
+      {
+        "sku": "GLV-SUR-7",
+        "description": "Sterile surgical gloves, size 7, pair",
+        "quantity": 10,
+        "unit_price": "1.31",
+        "line_total": "13.10"
+      }
+    ],
+    "subtotal": "13.10",
+    "tax": "0.00",
+    "total": "13.10",
+    "remit_to_bank_last4": "3761"
+  },
+  "notes": ""
+}

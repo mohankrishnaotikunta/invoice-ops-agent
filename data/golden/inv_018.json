@@ -1,0 +1,30 @@
+{
+  "file": "inv_018.pdf",
+  "file_sha256": "48f559ff73db12d2b03980220cf39f357412d32bee7971f8789a3bf1b4581a5f",
+  "source": "synthetic",
+  "layout": "A",
+  "vendor_code": "V001",
+  "scenario": "clean",
+  "expected_outcome": "auto_approve",
+  "expected_exception_types": [],
+  "expected_fields": {
+    "vendor_name": "Blue Ridge Surgical Supply",
+    "invoice_number": "INV-02598",
+    "invoice_date": "2026-09-03",
+    "po_number": "PO-2026-0002",
+    "lines": [
+      {
+        "sku": "WND-FOM-4",
+        "description": "Foam wound dressing 4x4 in, box of 10",
+        "quantity": 200,
+        "unit_price": "30.82",
+        "line_total": "6164.00"
+      }
+    ],
+    "subtotal": "6164.00",
+    "tax": "0.00",
+    "total": "6164.00",
+    "remit_to_bank_last4": "2323"
+  },
+  "notes": ""
+}

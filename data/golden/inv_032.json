@@ -1,0 +1,39 @@
+{
+  "file": "inv_032.pdf",
+  "file_sha256": "4406861e3f69a4782d42cc4383727598a6679e185cfc56d44b381fc778ae5852",
+  "source": "synthetic",
+  "layout": "C",
+  "vendor_code": "V006",
+  "scenario": "short_shipment",
+  "expected_outcome": "exception",
+  "expected_exception_types": [
+    "quantity_exceeds_received"
+  ],
+  "expected_fields": {
+    "vendor_name": "YADKIN VALLEY CLINICAL SUPPLY",
+    "invoice_number": "V006-007519",
+    "invoice_date": "2026-10-15",
+    "po_number": "PO-2026-0029",
+    "lines": [
+      {
+        "sku": "MSK-N95-20",
+        "description": "N95 RESPIRATORS, BOX OF 20",
+        "quantity": 50,
+        "unit_price": "25.19",
+        "line_total": "1259.50"
+      },
+      {
+        "sku": "CTH-FOL-16",
+        "description": "FOLEY CATHETER 16FR, EACH",
+        "quantity": 25,
+        "unit_price": "4.76",
+        "line_total": "119.00"
+      }
+    ],
+    "subtotal": "1378.50",
+    "tax": "0.00",
+    "total": "1378.50",
+    "remit_to_bank_last4": "5280"
+  },
+  "notes": "MSK-N95-20: billed 50, received 43"
+}

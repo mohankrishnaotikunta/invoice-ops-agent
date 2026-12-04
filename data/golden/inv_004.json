@@ -1,0 +1,51 @@
+{
+  "file": "inv_004.pdf",
+  "file_sha256": "50b615d7e5ca20411dd1d3cec28bd12538eb279572f2feeee3179674211fbf3d",
+  "source": "synthetic",
+  "layout": "B",
+  "vendor_code": "V008",
+  "scenario": "clean",
+  "expected_outcome": "auto_approve",
+  "expected_exception_types": [],
+  "expected_fields": {
+    "vendor_name": "Haw River Lab Supply",
+    "invoice_number": "2122",
+    "invoice_date": "2026-09-10",
+    "po_number": "PO-2026-0037",
+    "lines": [
+      {
+        "sku": "GLV-NIT-S",
+        "description": "Nitrile exam gloves, small, box of 100",
+        "quantity": 25,
+        "unit_price": "8.96",
+        "line_total": "224.00"
+      },
+      {
+        "sku": "SYR-10ML-100",
+        "description": "Syringe 10 mL luer lock, box of 100",
+        "quantity": 25,
+        "unit_price": "19.51",
+        "line_total": "487.75"
+      },
+      {
+        "sku": "GWN-ISO-L",
+        "description": "Isolation gown, level 2, large",
+        "quantity": 25,
+        "unit_price": "2.29",
+        "line_total": "57.25"
+      },
+      {
+        "sku": "SYR-3ML-100",
+        "description": "Syringe 3 mL luer lock, box of 100",
+        "quantity": 250,
+        "unit_price": "15.57",
+        "line_total": "3892.50"
+      }
+    ],
+    "subtotal": "4661.50",
+    "tax": "0.00",
+    "total": "4661.50",
+    "remit_to_bank_last4": "1584"
+  },
+  "notes": ""
+}

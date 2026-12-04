@@ -1,0 +1,37 @@
+{
+  "file": "inv_006.pdf",
+  "file_sha256": "3929f1339199f4634e521e7173c8a5027bc403504a961e06ff9604dc89afb7a0",
+  "source": "synthetic",
+  "layout": "C",
+  "vendor_code": "V003",
+  "scenario": "clean",
+  "expected_outcome": "auto_approve",
+  "expected_exception_types": [],
+  "expected_fields": {
+    "vendor_name": "TIDEWATER DIAGNOSTICS",
+    "invoice_number": "V003-004134",
+    "invoice_date": "2026-11-08",
+    "po_number": "PO-2026-0015",
+    "lines": [
+      {
+        "sku": "SPC-CUP-100",
+        "description": "SPECIMEN CUPS 4 OZ, STERILE, CASE OF 100",
+        "quantity": 100,
+        "unit_price": "15.84",
+        "line_total": "1584.00"
+      },
+      {
+        "sku": "MSK-N95-20",
+        "description": "N95 RESPIRATORS, BOX OF 20",
+        "quantity": 200,
+        "unit_price": "24.05",
+        "line_total": "4810.00"
+      }
+    ],
+    "subtotal": "6394.00",
+    "tax": "0.00",
+    "total": "6394.00",
+    "remit_to_bank_last4": "3164"
+  },
+  "notes": ""
+}

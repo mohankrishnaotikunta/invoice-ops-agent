@@ -1,0 +1,54 @@
+{
+  "file": "inv_030.pdf",
+  "file_sha256": "c9dfcd661fb39cda8ca0f1924971c8e27fed769ea5585c4c1df3c5a3de9a222a",
+  "source": "synthetic",
+  "layout": "C",
+  "vendor_code": "V009",
+  "scenario": "duplicate_reformatted",
+  "expected_outcome": "exception",
+  "expected_exception_types": [
+    "duplicate_invoice",
+    "po_not_open"
+  ],
+  "expected_fields": {
+    "vendor_name": "UWHARRIE WOUND CARE",
+    "invoice_number": "v009 003959",
+    "invoice_date": "2026-08-13",
+    "po_number": "PO-2026-0041",
+    "lines": [
+      {
+        "sku": "IVS-PRI-50",
+        "description": "IV PRIMARY ADMINISTRATION SET, CASE OF 50",
+        "quantity": 10,
+        "unit_price": "92.39",
+        "line_total": "923.90"
+      },
+      {
+        "sku": "UND-PAD-150",
+        "description": "UNDERPADS 23X36 IN, CASE OF 150",
+        "quantity": 100,
+        "unit_price": "36.76",
+        "line_total": "3676.00"
+      },
+      {
+        "sku": "IVC-20G-50",
+        "description": "IV CATHETER 20G, BOX OF 50",
+        "quantity": 10,
+        "unit_price": "60.15",
+        "line_total": "601.50"
+      },
+      {
+        "sku": "ECG-ELC-600",
+        "description": "ECG ELECTRODES, CASE OF 600",
+        "quantity": 200,
+        "unit_price": "43.31",
+        "line_total": "8662.00"
+      }
+    ],
+    "subtotal": "13863.40",
+    "tax": "0.00",
+    "total": "13863.40",
+    "remit_to_bank_last4": "2693"
+  },
+  "notes": "re-send of paid invoice V009-003959 (invoice id 5)"
+}

@@ -1,0 +1,37 @@
+{
+  "file": "inv_035.pdf",
+  "file_sha256": "643b03eca26c9892e2c785fc38f9aa804e85e898ccf0dc7bc1260d2509b07933",
+  "source": "synthetic",
+  "layout": "C",
+  "vendor_code": "V003",
+  "scenario": "clean",
+  "expected_outcome": "auto_approve",
+  "expected_exception_types": [],
+  "expected_fields": {
+    "vendor_name": "TIDEWATER DIAGNOSTICS",
+    "invoice_number": "V003-004199",
+    "invoice_date": "2026-09-05",
+    "po_number": "PO-2026-0012",
+    "lines": [
+      {
+        "sku": "GZE-4X4-200",
+        "description": "GAUZE SPONGES 4X4 IN, 12-PLY, PACK OF 200",
+        "quantity": 40,
+        "unit_price": "6.52",
+        "line_total": "260.80"
+      },
+      {
+        "sku": "UND-PAD-150",
+        "description": "UNDERPADS 23X36 IN, CASE OF 150",
+        "quantity": 200,
+        "unit_price": "36.89",
+        "line_total": "7378.00"
+      }
+    ],
+    "subtotal": "7638.80",
+    "tax": "0.00",
+    "total": "7638.80",
+    "remit_to_bank_last4": "3164"
+  },
+  "notes": ""
+}

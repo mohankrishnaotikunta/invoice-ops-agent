@@ -1,0 +1,32 @@
+{
+  "file": "inv_060.pdf",
+  "file_sha256": "97c87d7848d83a50788b7d67733917b59cb3c21c4a229a71215b0bba47f50bef",
+  "source": "synthetic",
+  "layout": "C",
+  "vendor_code": "V006",
+  "scenario": "missing_po_number",
+  "expected_outcome": "exception",
+  "expected_exception_types": [
+    "missing_po"
+  ],
+  "expected_fields": {
+    "vendor_name": "YADKIN VALLEY CLINICAL SUPPLY",
+    "invoice_number": "V006-007560",
+    "invoice_date": "2026-08-15",
+    "po_number": null,
+    "lines": [
+      {
+        "sku": "WND-HYD-4",
+        "description": "HYDROCOLLOID DRESSING 4X4 IN, BOX OF 10",
+        "quantity": 20,
+        "unit_price": "27.57",
+        "line_total": "551.40"
+      }
+    ],
+    "subtotal": "551.40",
+    "tax": "0.00",
+    "total": "551.40",
+    "remit_to_bank_last4": "5280"
+  },
+  "notes": "lines belong to PO-2026-0026, but no PO number is printed"
+}

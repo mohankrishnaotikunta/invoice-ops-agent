@@ -1,0 +1,32 @@
+{
+  "file": "inv_009.pdf",
+  "file_sha256": "5da6a7d64b508ef58ff3ba67ec2c4b9e2c4d96c6b516724425663c9e39cf0bfe",
+  "source": "synthetic",
+  "layout": "A",
+  "vendor_code": "V010",
+  "scenario": "wrong_total_math",
+  "expected_outcome": "exception",
+  "expected_exception_types": [
+    "total_mismatch"
+  ],
+  "expected_fields": {
+    "vendor_name": "Crystal Coast Infusion Products",
+    "invoice_number": "INV-01562",
+    "invoice_date": "2026-10-11",
+    "po_number": "PO-2026-0049",
+    "lines": [
+      {
+        "sku": "SPC-CUP-100",
+        "description": "Specimen cups 4 oz, sterile, case of 100",
+        "quantity": 10,
+        "unit_price": "16.63",
+        "line_total": "166.30"
+      }
+    ],
+    "subtotal": "166.30",
+    "tax": "0.00",
+    "total": "184.30",
+    "remit_to_bank_last4": "9792"
+  },
+  "notes": "printed total 184.30 = subtotal + tax +18.00"
+}

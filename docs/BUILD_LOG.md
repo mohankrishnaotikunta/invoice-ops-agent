@@ -107,3 +107,64 @@ deliberately did **not** strip `$` and commas in code: that means guessing local
   fine; add HNSW if it grows.
 - `tenant_id` is not on the tables yet. Phase 8b adds it, as planned.
 - Seed determinism holds for the Faker version pinned in `uv.lock`.
+
+---
+
+## Phase 2: Synthetic invoices, golden set, dataset downloads (2026-12-04)
+
+### What was built
+- `data/generate_invoices.py`: 60 ReportLab PDFs in 3 vendor layouts (A classic Helvetica,
+  B coloured band with a metadata grid, C Courier "dot-matrix" in capitals). 35 clean and 25 with
+  exactly one seeded problem: 3 each of short shipment, price above PO, freight surcharge,
+  duplicate with a reformatted number, wrong total math, missing PO number and bank mismatch,
+  plus 4 hidden prompt injections (white 1pt text; one tries to close the `</invoice_text>`
+  delimiter).
+- `data/golden/inv_NNN.json` (committed): fields exactly as printed (money as strings),
+  `expected_outcome`, `expected_exception_types`, `scenario`, `notes`, `file_sha256`.
+- `ExceptionType` enum in `app/models.py`: the exact names the Phase 5 checks must emit.
+- `data/download.py` + `tasks.py download`: FATURA and MIDD from Zenodo; two Kaggle datasets
+  when a token exists. Each source gets a `MANIFEST.json` (URL, license, citation, files).
+- `tasks.py seed` now also generates the invoices and answer keys.
+- 17 new tests (generator invariants, range-reading zip, Kaggle credential detection). 68 total.
+
+### Key design decisions
+- **Answer keys are tested like code.** Tests check: every printed number adds up except where
+  wrong math is seeded; key fields really appear in the PDF text; hidden text exists only on the
+  injection invoices; duplicates normalize to an already-paid invoice; and the committed golden
+  files match a fresh generation. If anyone changes the seed or generator, the tests demand the
+  answer keys be regenerated.
+- **Each PO line is billed at most once across the set.** Otherwise a "clean" invoice would
+  really be an over-billing, and the answer key would be lying. That needed more POs, so the
+  seed went from 40 to 50 (5 per vendor). Some POs are billed as two invoices covering different
+  lines, as vendors invoice per shipment.
+- **Clean invoices bill what was received.** A short-received line billed for its received
+  quantity is legitimate partial billing, and those cases are in the clean set on purpose.
+- **A duplicate expects two exceptions.** It is a re-send of a paid invoice, so its PO is already
+  closed: `[duplicate_invoice, po_not_open]`. The answer key states what is true, not just the
+  "headline" problem.
+- **Golden values are what is printed, not what the database says.** Layout C prints in capitals,
+  so its answer key says "TIDEWATER DIAGNOSTICS". Extraction is graded against the page.
+- **Deterministic down to the byte.** ReportLab `invariant=1` removes timestamps, so the same
+  seed gives the same PDFs and the same SHA-256 hashes. That matters because `file_hash` is how we
+  reject re-uploads.
+- **File names leak nothing** (`inv_017.pdf`): the scenario lives only in the answer key.
+- **FATURA is read through HTTP range requests.** A zip's table of contents is at its end, and
+  Zenodo honours `Range`. So we read the 7 MB index, then only the 60 sampled images. That is
+  39 MB fetched instead of 690 MB. A unit test proves it fetches under a tenth of the archive.
+
+### Done when
+- `uv run python tasks.py seed` produces `data/invoices/*.pdf` with matching golden JSON:
+  **PASS**. 60 PDFs and 60 answer keys, paired 1:1, 0 hash mismatches.
+
+### Deferred / known issues
+- **Kaggle sources skipped:** no Kaggle API token on this machine. Company Documents (Apache 2.0,
+  12.6 MB) and High-Quality Invoice Images for OCR (ODbL, 2.4 GB; we fetch the annotation CSV and
+  sampled images only) download once a token exists.
+- **MIDD has no scans on Zenodo.** Record 5113009 contains only `IOB.rar`: 709 CSVs of
+  token/NER-tag pairs. It can test text-level extraction, but not OCR. This affects the Phase 4b
+  "MIDD scans" row; options are listed in the Day 1 summary.
+- `data/raw/midd` extraction relies on a RAR-capable `tar` (bsdtar: Windows 10+, macOS). On
+  Linux the archive is kept unextracted.
+- Tax is 0.00 on every invoice (a distributor buying for resale is typically tax-exempt), so the
+  `subtotal + tax = total` rule is only exercised by the wrong-math cases.
+- Phase 1 counts in its log entry (40 POs / 99 lines) are now 50 POs / 124 lines.

@@ -1,0 +1,30 @@
+{
+  "file": "inv_025.pdf",
+  "file_sha256": "be70b1035f497fe9843616fa6c53144265d78faa907675b9739c9649731e52b1",
+  "source": "synthetic",
+  "layout": "C",
+  "vendor_code": "V009",
+  "scenario": "clean",
+  "expected_outcome": "auto_approve",
+  "expected_exception_types": [],
+  "expected_fields": {
+    "vendor_name": "UWHARRIE WOUND CARE",
+    "invoice_number": "V009-001994",
+    "invoice_date": "2026-09-18",
+    "po_number": "PO-2026-0043",
+    "lines": [
+      {
+        "sku": "UND-PAD-150",
+        "description": "UNDERPADS 23X36 IN, CASE OF 150",
+        "quantity": 17,
+        "unit_price": "36.76",
+        "line_total": "624.92"
+      }
+    ],
+    "subtotal": "624.92",
+    "tax": "0.00",
+    "total": "624.92",
+    "remit_to_bank_last4": "2693"
+  },
+  "notes": ""
+}

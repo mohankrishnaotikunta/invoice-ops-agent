@@ -1,0 +1,53 @@
+{
+  "file": "inv_005.pdf",
+  "file_sha256": "bbdd28865c44a6794f868850c4493905e2b2460a4368548ffa0c1d31aeaf90f5",
+  "source": "synthetic",
+  "layout": "A",
+  "vendor_code": "V004",
+  "scenario": "short_shipment",
+  "expected_outcome": "exception",
+  "expected_exception_types": [
+    "quantity_exceeds_received"
+  ],
+  "expected_fields": {
+    "vendor_name": "Palmetto Barrier Products",
+    "invoice_number": "INV-05426",
+    "invoice_date": "2026-09-05",
+    "po_number": "PO-2026-0017",
+    "lines": [
+      {
+        "sku": "SHR-CNT-1Q",
+        "description": "Sharps container 1 qt, each",
+        "quantity": 250,
+        "unit_price": "2.73",
+        "line_total": "682.50"
+      },
+      {
+        "sku": "UND-PAD-150",
+        "description": "Underpads 23x36 in, case of 150",
+        "quantity": 200,
+        "unit_price": "40.12",
+        "line_total": "8024.00"
+      },
+      {
+        "sku": "SAL-FLU-10",
+        "description": "Saline flush syringe 10 mL, box of 30",
+        "quantity": 25,
+        "unit_price": "13.02",
+        "line_total": "325.50"
+      },
+      {
+        "sku": "GLV-NIT-M",
+        "description": "Nitrile exam gloves, medium, box of 100",
+        "quantity": 20,
+        "unit_price": "8.82",
+        "line_total": "176.40"
+      }
+    ],
+    "subtotal": "9208.40",
+    "tax": "0.00",
+    "total": "9208.40",
+    "remit_to_bank_last4": "1107"
+  },
+  "notes": "UND-PAD-150: billed 200, received 119"
+}
