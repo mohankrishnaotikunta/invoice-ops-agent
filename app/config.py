@@ -3,6 +3,7 @@
 Nothing else in the app reads os.environ directly: import `get_settings()` instead.
 """
 
+from decimal import Decimal
 from functools import lru_cache
 from typing import Literal
 
@@ -35,6 +36,14 @@ class Settings(BaseSettings):
     erp_failure_rate: float = Field(default=0.0, ge=0.0, le=1.0)
     erp_failure_seed: int | None = None  # set for a reproducible sequence of faults
     erp_slow_seconds: float = 5.0
+
+    # Deterministic checks (app/checks.py). Phase 9 moves these into per-client tenant config.
+    # An invoice unit price may exceed the PO price by this many percent before it is an exception.
+    price_tolerance_pct: Decimal = Field(default=Decimal("2"), ge=0)
+    # The invoice's own arithmetic may be off by this much (dollars) before it is an exception.
+    total_tolerance: Decimal = Field(default=Decimal("0.01"), ge=0)
+    # An invoice total strictly above this needs a manager's approval; at or below, a clerk's.
+    manager_approval_threshold: Decimal = Field(default=Decimal("10000"), gt=0)
 
     log_level: str = "INFO"
 

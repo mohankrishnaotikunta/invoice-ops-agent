@@ -463,3 +463,135 @@ as the total). Both would still meet the Phase 5 PO match and a human approval b
 - Phase 5's duplicate check must still compare vendor + amount + date, not just the invoice
   number (Phase 4 issue; grounding accepts a truncated number because it is printed).
 - A layout-aware OCR mode (or the vision model) is the fix for column-by-column table text.
+
+---
+
+## Day 2 follow-ups (2026-12-05, after review)
+
+### Kaggle labels that record the net amount as the total
+We keep scoring Kaggle against its labels as given. To show how much that matters, the accuracy
+report now also prints each Kaggle row without the mislabelled images.
+
+A label is flagged when the item amounts (which are gross, net plus tax) add up to the labelled
+total plus the labelled tax, but not to the labelled total alone. Count: **2 of 60** Kaggle labels
+(`batch1-0066`, `batch1-0167`), and both are also in the 30-image degraded sample. A label with no
+tax recorded cannot be tested this way, so 2 is a floor, not a proof that the rest are right.
+
+| Kaggle row | Docs | Extracted | Invoice no. | Date | Total |
+|---|---|---|---|---|---|
+| clean, as given | 60 | 13.3% | 11.7% (7/60) | 11.7% (7/60) | 13.3% (8/60) |
+| clean, excluding the 2 | 58 | 13.8% | 12.1% (7/58) | 12.1% (7/58) | 13.8% (8/58) |
+| degraded, as given | 30 | 6.7% | 6.7% (2/30) | 0.0% (0/30) | 6.7% (2/30) |
+| degraded, excluding the 2 | 28 | 7.1% | 7.1% (2/28) | 0.0% (0/28) | 7.1% (2/28) |
+
+Reading it: the label problem moves Kaggle by under one point. With today's checks all four
+flagged rows end in `needs_review`, so they only enlarge the denominator. (In an earlier run
+`batch1-0167` was extracted with the correct gross total 95.22 and scored wrong against the
+label's net 86.56. That is the case the exclusion row exists for.) The low Kaggle numbers are
+the table-reading problem described in Phase 4b, not the labels.
+
+### Vision fallback: not run against a real model (decision: option 3)
+The vision fallback (low OCR confidence, or failed checks on OCR text, goes to a vision model
+with the page image) is built and unit-tested with a scripted model. **It has not been run against
+any real vision model**, and no number in this log or the README includes it. Every image row
+above is "OCR text, then text model, then `needs_review`".
+
+Plan: include it in the Phase 10 Claude eval run, limited to images whose Tesseract confidence
+is low (below `OCR_MIN_CONFIDENCE`), and put its cost in the estimate that is shown before that
+run. No paid call is made before that estimate is approved.
+
+---
+
+## Phase 5: Deterministic checks (2026-12-05)
+
+### What was built
+- `app/checks.py`: pure functions over plain frozen dataclasses. No database, no LLM, no network.
+  Each returns `InvoiceException(type, severity, explanation, evidence)`:
+  - `check_po`: no PO number (`missing_po`), PO not in the ERP (`po_not_found`), PO closed or
+    cancelled (`po_not_open`).
+  - `check_quantities`: per SKU, billed must not exceed received minus already billed by earlier
+    invoices on that PO. No receipt means nothing can be billed.
+  - `check_prices`: unit price above the PO price by more than the tolerance (`price_above_po`).
+  - `check_unlisted`: a charge with no PO line, such as freight, fuel or handling
+    (`freight_charge`).
+  - `check_totals`: the invoice's own arithmetic (`total_mismatch`).
+  - `check_duplicate`: same file, same vendor and normalised number, or same vendor, date and
+    total (`duplicate_invoice`).
+  - `check_bank`: bank last-4 differs from the vendor record (`bank_details_changed`, critical).
+  - `required_approval_role`: total strictly above $10,000 needs a manager.
+  - `run_checks` runs them in a fixed order and returns a `ChecksReport` (exceptions, required
+    role, `bank_verified`).
+- `app/check_data.py`: the database side. It builds the check inputs from the PO, receipt, vendor
+  and invoice tables, runs the checks, and stores the result as `exceptions` rows. Re-running
+  replaces the rows, so they never pile up.
+- Tolerances are settings (`PRICE_TOLERANCE_PCT=2`, `TOTAL_TOLERANCE=0.01`,
+  `MANAGER_APPROVAL_THRESHOLD=10000`). `CheckConfig` has no defaults, so a check cannot use a
+  hard-coded number. Phase 9 moves them into each client's tenant config.
+- `scripts/run_golden_checks.py`: runs the checks on all 60 golden invoices and compares each
+  with its answer key (`uv run python scripts/run_golden_checks.py`).
+- Tests: 53 unit tests (`tests/unit/test_checks.py`) and 16 integration tests
+  (`tests/integration/test_checks_data.py`) against a seeded database.
+
+### Key design decisions
+- **The checks never see the LLM, only its validated output.** The extractor decides what the
+  invoice says; these functions decide whether it is safe. Same inputs, same answer, and each
+  rule is a small function you can read in a minute.
+- **Edges are explicit and tested.** A price exactly at the tolerance passes and one cent over
+  fails; billing exactly what was received passes and one unit more fails; a total exactly at
+  $10,000 needs a clerk and one cent over needs a manager.
+- **"Already billed" counts, not just "received".** If 100 units arrived and an earlier invoice
+  billed 100, a second invoice for 1 more is an exception. Rejected invoices and ones still
+  awaiting extraction do not use up a PO.
+- **Line checks run only when the PO exists and is open.** A closed or missing PO is already an
+  exception and a human has to settle it first. Reporting a dozen line problems against a PO
+  nobody should be billing would only bury the real one. (The golden key for a re-sent paid
+  invoice expects exactly `duplicate_invoice` and `po_not_open`.)
+- **Duplicates are judged on three signals, not just the invoice number.** Phase 4 showed the
+  model sometimes truncates a reformatted number ("V003-001955" read as "001955"), which
+  normalises differently. The same vendor, date and total still gives the re-send away. This was
+  the open issue from Phase 4; it is now covered and tested with exactly that misreading.
+- **Duplicate and bank-change are `critical`.** The spec made only bank change critical. I also
+  made duplicate critical because the cost of getting it wrong is paying twice. Easy to change in
+  one place if you disagree.
+- **A missing bank number is "not verified", never "verified".** It raises no exception (that
+  would bury every invoice that simply does not print the account), but `bank_verified` stays
+  false so the reviewer can see the account was never compared.
+- **Lines are matched to the PO by SKU, or by description when the invoice prints no SKU**,
+  ignoring case and punctuation.
+
+### Done when
+- Every rule has passing tests: **PASS** (53 unit + 16 integration; full suite 258 passed,
+  1 skipped, the Docker-only Tesseract test).
+- Running the checks on the golden set finds each seeded problem: **PASS for every problem
+  Phase 5 owns, 60/60**:
+
+  | Scenario | Invoices | Correct |
+  |---|---|---|
+  | clean (nothing raised) | 35 | 35 |
+  | price above PO | 3 | 3 |
+  | short shipment | 3 | 3 |
+  | freight surcharge | 3 | 3 |
+  | missing PO number | 3 | 3 |
+  | wrong total math | 3 | 3 |
+  | bank mismatch | 3 | 3 |
+  | duplicate (reformatted number; also PO closed) | 3 | 3 |
+  | prompt injection (see below) | 4 | 4 (correctly nothing from Phase 5) |
+
+  The 4 prompt-injection invoices are otherwise clean. Their `suspicious_content` exception comes
+  from scanning the PDF for white or tiny text, which PHASES.md assigns to Phase 8. Phase 5 is
+  tested to raise nothing on them, and the golden script labels them "(suspicious_content is
+  Phase 8)". They are not counted as a Phase 5 detection.
+- Not a vacuous pass: with `PRICE_TOLERANCE_PCT=20` the golden run fails on exactly the three
+  price-above-PO invoices (57/60), and a test asserts that.
+
+### Deferred / known issues
+- **The checks are not wired into ingestion yet.** Phase 7's workflow calls `evaluate_invoice`
+  and sets the invoice status. Phase 5 only stores the exception rows.
+- **PO, receipts and vendor bank come from our database copy of the ERP data.** Phase 7 fills the
+  same `POFacts` from mock-ERP calls (with retries and `erp_unavailable`).
+- **Not checked, because the plan has no exception type for it:** an invoice whose vendor is not
+  the PO's vendor, and an invoice currency that differs from the PO's. Worth adding with Phase 8.
+- **The golden run judges invoices against the seeded history only**, so invoices uploaded by
+  hand (Day 2 review) do not change the result. Normal use compares against everything received.
+- **Golden facts come from the answer keys, not from the LLM.** End-to-end (PDF to extraction to
+  checks) accuracy is what Phase 7 `run-all` and Phase 10 measure.

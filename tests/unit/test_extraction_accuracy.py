@@ -104,3 +104,22 @@ def test_source_table_counts_only_unflagged_wrong_totals_as_silent() -> None:
     assert "| 4 | ocr 4 | 80 | 75.0% | 25.0% |" in fatura
     assert "33.3% (1/3)" in fatura  # needs_review has no total to score
     assert any("skipped: no data" in line for line in table)
+
+
+def test_kaggle_gets_a_second_row_without_the_net_as_total_labels() -> None:
+    def kaggle(name: str, total_right: bool) -> dict[str, Any]:
+        return {
+            **_row("extracted", total_right),
+            "source": "Kaggle invoice images, clean",
+            "file": name,
+        }
+
+    rows = [kaggle("a.jpg", True), kaggle("b.jpg", False), kaggle("c.jpg", False)]
+    table = source_table(rows, skipped={}, net_total_files={"b.jpg"})
+    as_is, without = [line for line in table if line.startswith("| Kaggle")]
+    assert "| 3 |" in as_is and "33.3% (1/3)" in as_is
+    assert "excluding 1 labels with net recorded as total | 2 |" in without
+    assert "50.0% (1/2)" in without
+    # other sources never get an excluding row
+    other = [{**_row("extracted", True), "file": "b.jpg"}]
+    assert len(source_table(other, skipped={}, net_total_files={"b.jpg"})) == 3

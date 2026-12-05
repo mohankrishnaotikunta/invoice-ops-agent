@@ -6,6 +6,7 @@ from decimal import Decimal
 from scripts.external_sources import (
     fatura_expected,
     midd_expected,
+    net_recorded_as_total,
     parse_amount,
     parse_date,
     same_invoice_number,
@@ -69,3 +70,31 @@ def test_dates_try_each_format_in_order() -> None:
     assert parse_date("12/08/2013", ("%m/%d/%Y",)) == date(2013, 12, 8)
     assert parse_date("04-Jun-19", ("%d-%m-%Y", "%d-%b-%y")) == date(2019, 6, 4)
     assert parse_date("not a date", ("%d-%m-%Y",)) is None
+
+
+def _label(total: str, tax: str, *items: str) -> dict[str, object]:
+    return {
+        "subtotal": {"total": total, "tax": tax},
+        "items": [{"total_price": amount} for amount in items],
+    }
+
+
+def test_label_with_net_recorded_as_total_is_detected() -> None:
+    # batch1-0167: the one item is 95.22 gross; the label says total 86.56 and tax 8.66.
+    assert net_recorded_as_total(_label("86.56", "8.66", "95.22"))
+
+
+def test_label_with_the_gross_total_is_not_flagged() -> None:
+    # batch1-0026: items add up to the labelled total, the tax is already inside it.
+    assert not net_recorded_as_total(_label("9256.59", "841.51", "8113.60", "1142.99"))
+
+
+def test_net_detection_reads_european_and_spaced_amounts() -> None:
+    assert net_recorded_as_total(_label("2 667,91", "266,79", "2 934,70"))
+    assert not net_recorded_as_total(_label("2 934,70", "266,79", "2 529,96", "261,80", "142,94"))
+
+
+def test_net_detection_does_not_guess_without_the_numbers() -> None:
+    assert not net_recorded_as_total(_label("100.00", "", "100.00"))  # no tax recorded
+    assert not net_recorded_as_total(_label("100.00", "10.00"))  # no items
+    assert not net_recorded_as_total(_label("100.00", "10.00", ""))  # unreadable item

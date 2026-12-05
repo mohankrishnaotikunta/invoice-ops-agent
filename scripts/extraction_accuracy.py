@@ -27,7 +27,7 @@ import re
 import shutil
 import sys
 from collections import Counter, defaultdict
-from collections.abc import Iterator
+from collections.abc import Collection, Iterator
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
@@ -40,7 +40,13 @@ from app.extract import ExtractionResult, InvoiceDraft, extract_document  # noqa
 from app.llm import LLMClient, RecordingClient, get_llm_client, get_vision_client  # noqa: E402
 from app.log import configure_logging  # noqa: E402
 from app.ocr import DocumentText, PageText, read_document  # noqa: E402
-from scripts.external_sources import SOURCES, Expected, Sample, same_invoice_number  # noqa: E402
+from scripts.external_sources import (  # noqa: E402
+    SOURCES,
+    Expected,
+    Sample,
+    kaggle_net_total_files,
+    same_invoice_number,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 GOLDEN_DIR = ROOT / "data" / "golden"
@@ -268,8 +274,37 @@ def synthetic_report(rows: list[dict[str, Any]], model: str) -> None:
     print(f"  {'every field right':<22}{pct(all_right, n):>8}")
 
 
-def source_table(rows: list[dict[str, Any]], skipped: dict[str, str]) -> list[str]:
-    """Markdown table, one row per source."""
+def _table_row(label: str, group: list[dict[str, Any]]) -> str:
+    n = len(group)
+    methods = Counter(r["method"] for r in group)
+    read_by = ", ".join(f"{m} {c}" for m, c in sorted(methods.items()))
+    confs = [r["ocr_confidence"] for r in group if r["ocr_confidence"] is not None]
+    conf = f"{sum(confs) / len(confs):.0f}" if confs else "-"
+    cells = []
+    for name in COMMON_FIELDS:
+        scored = [r["common"][name] for r in group if r["common"][name] is not None]
+        cells.append(f"{pct(sum(scored), len(scored)).strip()} ({sum(scored)}/{len(scored)})")
+    extracted = sum(r["status"] == "extracted" for r in group)
+    # The dangerous case: extracted, wrong total, and no arithmetic flag to stop it.
+    silent = sum(
+        r["status"] == "extracted" and r["common"]["total"] is False and not r["arithmetic_errors"]
+        for r in group
+    )
+    return (
+        f"| {label} | {n} | {read_by} | {conf} | {pct(extracted, n).strip()} "
+        f"| {pct(n - extracted, n).strip()} | " + " | ".join(cells) + f" | {silent} |"
+    )
+
+
+def source_table(
+    rows: list[dict[str, Any]],
+    skipped: dict[str, str],
+    net_total_files: Collection[str] = frozenset(),
+) -> list[str]:
+    """Markdown table, one row per source.
+
+    A Kaggle source whose labels include `net_total_files` (labels that record the net amount as
+    the total) gets a second row without those images, so both numbers are visible."""
     lines = [
         "| Source | Docs | Read by | Mean OCR conf. | Extracted | Needs review "
         "| Invoice no. | Date | Total | Wrong total, unflagged |",
@@ -285,28 +320,24 @@ def source_table(rows: list[dict[str, Any]], skipped: dict[str, str]) -> list[st
         group = by_source.get(source)
         if not group:
             continue
-        n = len(group)
-        methods = Counter(r["method"] for r in group)
-        read_by = ", ".join(f"{m} {c}" for m, c in sorted(methods.items()))
-        confs = [r["ocr_confidence"] for r in group if r["ocr_confidence"] is not None]
-        conf = f"{sum(confs) / len(confs):.0f}" if confs else "-"
-        cells = []
-        for name in COMMON_FIELDS:
-            scored = [r["common"][name] for r in group if r["common"][name] is not None]
-            cells.append(f"{pct(sum(scored), len(scored)).strip()} ({sum(scored)}/{len(scored)})")
-        extracted = sum(r["status"] == "extracted" for r in group)
-        # The dangerous case: extracted, wrong total, and no arithmetic flag to stop it.
-        silent = sum(
-            r["status"] == "extracted"
-            and r["common"]["total"] is False
-            and not r["arithmetic_errors"]
-            for r in group
+        lines.append(_table_row(source, group))
+        flagged = (
+            [r for r in group if r["file"] in net_total_files]
+            if source.startswith("Kaggle") and net_total_files
+            else []
         )
-        lines.append(
-            f"| {source} | {n} | {read_by} | {conf} | {pct(extracted, n).strip()} "
-            f"| {pct(n - extracted, n).strip()} | " + " | ".join(cells) + f" | {silent} |"
-        )
+        if flagged:
+            kept = [r for r in group if r["file"] not in net_total_files]
+            label = f"{source}, excluding {len(flagged)} labels with net recorded as total"
+            lines.append(_table_row(label, kept))
     return lines
+
+
+def net_total_files_or_empty() -> set[str]:
+    try:
+        return kaggle_net_total_files()
+    except FileNotFoundError:  # Kaggle data not downloaded: nothing to exclude
+        return set()
 
 
 def main() -> int:
@@ -347,7 +378,7 @@ def main() -> int:
         f"\nAccuracy by source: model {settings.model_name}, vision fallback {vision_note}, "
         f"OCR threshold {settings.ocr_min_confidence:.0f}"
     )
-    table = source_table(rows, skipped)
+    table = source_table(rows, skipped, net_total_files_or_empty())
     print("\n".join(table))
     if args.json:
         args.json.write_text(json.dumps(rows, indent=1, default=str) + "\n", encoding="utf-8")

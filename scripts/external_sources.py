@@ -142,6 +142,33 @@ def _kaggle_annotations() -> dict[str, Expected]:
     return keys
 
 
+def net_recorded_as_total(data: dict[str, Any]) -> bool:
+    """True when a Kaggle label's "total" is the net amount, not the amount due.
+
+    The item amounts are gross (net plus tax). When the annotated total plus the annotated tax
+    equals their sum, but the total alone does not, the total excludes the tax: the page prints a
+    larger total than the label records. Scoring against such a label counts a correct reading
+    as wrong, so the accuracy report also shows Kaggle without these rows."""
+    summary = data.get("subtotal") or {}
+    total, tax = parse_amount(summary.get("total")), parse_amount(summary.get("tax"))
+    amounts = [parse_amount(item.get("total_price")) for item in data.get("items", [])]
+    if total is None or not tax or tax <= 0 or not amounts or None in amounts:
+        return False
+    gross = sum(amounts, Decimal("0"))
+    cent = Decimal("0.01")
+    return abs(gross - total) > cent and abs(gross - (total + tax)) <= cent
+
+
+def kaggle_net_total_files() -> set[str]:
+    """File names of Kaggle images whose label records the net amount as the total."""
+    with (KAGGLE_DIR / "annotations_sample.csv").open(encoding="utf-8", newline="") as f:
+        return {
+            row["File Name"]
+            for row in csv.DictReader(f)
+            if net_recorded_as_total(json.loads(row["Json Data"]))
+        }
+
+
 def kaggle_images() -> Iterator[Sample]:
     keys = _kaggle_annotations()
     for name, expected in sorted(keys.items()):
