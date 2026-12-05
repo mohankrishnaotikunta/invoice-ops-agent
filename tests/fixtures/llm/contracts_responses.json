@@ -1,0 +1,32 @@
+{
+ "28e69c53aebcfa6786e23b4950ae20045491b1eafb62a220208ed5b6cba72edf": {
+  "input_tokens": 446,
+  "output_tokens": 87,
+  "text": "{ \"allowed\": \"no\", \"clause_ref\": \"4.2 Freight and handling\",\"explanation\": \"The contract explicitly states that all delivery costs are included in the unit prices and the vendor shall not invoice freight, shipping, fuel, handling or any other delivery charge separately. The charge in the invoice for 'Freight and fuel surcharge' is not allowed as per clause 4.2.\" }"
+ },
+ "8cc23628623b31110d661e7ca4dbac1d2b23b7f403deeed69d81b86a5095b514": {
+  "input_tokens": 444,
+  "output_tokens": 87,
+  "text": "{ \"allowed\": \"no\", \"clause_ref\": \"4.2 Freight and handling\",\"explanation\": \"The contract explicitly states that all delivery costs are included in the unit prices and the vendor shall not invoice freight, shipping, fuel, handling or any other delivery charge separately. The charge in the invoice for 'Freight and fuel surcharge' is not allowed as per clause 4.2.\" }"
+ },
+ "b7e6c2775649abf02354bfc69942c36fc21f7b8962bcae7d19182c1a3e63c54a": {
+  "input_tokens": 450,
+  "output_tokens": 63,
+  "text": "{ \"allowed\": \"no\", \"clause_ref\": \"4.2 Freight and handling\",\"explanation\": \"The charge described as 'Freight and fuel surcharge' is not allowed by the contract. Clause 4.2 states that handling and fuel surcharges are not permitted.\" }"
+ },
+ "c6ea4b89528cb6e674b00a599c113ee970db7c0864d667b76febf13bb34c459a": {
+  "input_tokens": 467,
+  "output_tokens": 92,
+  "text": "{ \"allowed\": \"no\", \"clause_ref\": \"3.2 Price changes\",\"explanation\": \"The charge for GZE-4X4-200 at $7.98 per unit is 9.62% over the purchase order price of $7.28, which exceeds the 5% limit allowed by clause 3.2 Price changes. Therefore, this charge is not allowed.\" }"
+ },
+ "d955a2c07781caebe621f062363f223ee9734f737f1ff8a17c96282ac44170d7": {
+  "input_tokens": 437,
+  "output_tokens": 91,
+  "text": "{ \"allowed\": \"no\", \"clause_ref\": \"3.2 Price changes\",\"explanation\": \"The charge for SHR-CNT-5Q at $8.04 per unit is 9.24% over the purchase order price of $7.36, which exceeds the allowed 10% increase as stated in clause 3.2 Price changes. Therefore, this charge is not allowed.\" }"
+ },
+ "f4a73c4f12c16d76ac4eb205ba2e8e2f9ae16c17d910ed38b0114dac9220b726": {
+  "input_tokens": 437,
+  "output_tokens": 84,
+  "text": "{ \"allowed\": \"no\", \"clause_ref\": \"3.2 Price changes\",\"explanation\": \"The contract states that 'Vendor may not invoice any unit price above the purchase order price.' The invoice charges $69.49 per unit, which is $8.34 more than the purchase order price of $61.15, thus exceeding the allowed limit.\" }"
+ }
+}

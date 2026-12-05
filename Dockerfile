@@ -15,6 +15,11 @@ WORKDIR /app
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev
 
+# The embedding model (about 90 MB) is downloaded now, so the container never needs the internet
+# to embed a question.
+ENV HF_HOME=/models
+RUN uv run --no-sync python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')"
+
 COPY app ./app
 COPY mock_erp ./mock_erp
 

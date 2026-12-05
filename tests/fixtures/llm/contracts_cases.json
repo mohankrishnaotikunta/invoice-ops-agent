@@ -1,0 +1,215 @@
+{
+ "model": "qwen2.5:7b",
+ "cases": [
+  {
+   "invoice": "inv_002.pdf",
+   "vendor_code": "V008",
+   "exception_type": "price_above_po",
+   "charge": "The invoice bills SHR-CNT-5Q at $8.04 per unit. The purchase order price is $7.36 ($0.68 more, 9.24% over).",
+   "clauses": [
+    {
+     "chunk_id": 60,
+     "vendor_id": 8,
+     "source": "contracts/V008.md",
+     "clause_ref": "3.2 Price changes",
+     "heading": "Price changes",
+     "text": "Vendor may increase prices by up to 10 percent in any 12-month period. An increase takes effect only for purchase orders placed at least 30 days after Vendor's written notice of the increase to Buyer.",
+     "distance": 0.39320356926875044
+    },
+    {
+     "chunk_id": 65,
+     "vendor_id": 8,
+     "source": "contracts/V008.md",
+     "clause_ref": "5.1 Invoicing and payment terms",
+     "heading": "Invoicing and payment terms",
+     "text": "Vendor invoices on shipment. Payment is due 45 days after the invoice date.",
+     "distance": 0.47255969047546387
+    },
+    {
+     "chunk_id": 58,
+     "vendor_id": 8,
+     "source": "contracts/V008.md",
+     "clause_ref": "2.1 Orders",
+     "heading": "Orders",
+     "text": "Buyer orders by purchase order. Vendor invoices only items on an accepted purchase order, plus any charge this Agreement expressly permits.",
+     "distance": 0.5312610566616058
+    }
+   ]
+  },
+  {
+   "invoice": "inv_012.pdf",
+   "vendor_code": "V008",
+   "exception_type": "freight_charge",
+   "charge": "The invoice includes a charge of $101.49 described as 'Freight and fuel surcharge' (quantity 1, $101.49 each). It is not a line on purchase order PO-2026-0039.",
+   "clauses": [
+    {
+     "chunk_id": 63,
+     "vendor_id": 8,
+     "source": "contracts/V008.md",
+     "clause_ref": "4.2 Freight and handling",
+     "heading": "Freight and handling",
+     "text": "Freight is charged at the carrier's actual cost, not to exceed $150 per shipment, and must appear as a separate itemised line on the invoice. Handling and fuel surcharges are not permitted.",
+     "distance": 0.22888067616454644
+    },
+    {
+     "chunk_id": 64,
+     "vendor_id": 8,
+     "source": "contracts/V008.md",
+     "clause_ref": "4.3 Shortages and damage",
+     "heading": "Shortages and damage",
+     "text": "Vendor does not bill for items not delivered. Damaged items are replaced at Vendor's cost.",
+     "distance": 0.5086859454290932
+    },
+    {
+     "chunk_id": 58,
+     "vendor_id": 8,
+     "source": "contracts/V008.md",
+     "clause_ref": "2.1 Orders",
+     "heading": "Orders",
+     "text": "Buyer orders by purchase order. Vendor invoices only items on an accepted purchase order, plus any charge this Agreement expressly permits.",
+     "distance": 0.5716357784488326
+    }
+   ]
+  },
+  {
+   "invoice": "inv_015.pdf",
+   "vendor_code": "V001",
+   "exception_type": "price_above_po",
+   "charge": "The invoice bills IVC-20G-50 at $69.49 per unit. The purchase order price is $61.15 ($8.34 more, 13.64% over).",
+   "clauses": [
+    {
+     "chunk_id": 4,
+     "vendor_id": 1,
+     "source": "contracts/V001.md",
+     "clause_ref": "3.2 Price changes",
+     "heading": "Price changes",
+     "text": "Prices on an accepted purchase order are fixed. A price changes only by a written amendment signed by both parties. Vendor may not invoice any unit price above the purchase order price.",
+     "distance": 0.3377134002617943
+    },
+    {
+     "chunk_id": 9,
+     "vendor_id": 1,
+     "source": "contracts/V001.md",
+     "clause_ref": "5.1 Invoicing and payment terms",
+     "heading": "Invoicing and payment terms",
+     "text": "Vendor invoices on shipment. Buyer pays within 30 days of the invoice date.",
+     "distance": 0.5127959847450256
+    },
+    {
+     "chunk_id": 11,
+     "vendor_id": 1,
+     "source": "contracts/V001.md",
+     "clause_ref": "5.3 Disputed invoices",
+     "heading": "Disputed invoices",
+     "text": "Buyer may withhold payment of a disputed amount and must tell Vendor the reason in writing within 15 days of receiving the invoice.",
+     "distance": 0.5289108139925702
+    }
+   ]
+  },
+  {
+   "invoice": "inv_028.pdf",
+   "vendor_code": "V007",
+   "exception_type": "price_above_po",
+   "charge": "The invoice bills GZE-4X4-200 at $7.98 per unit. The purchase order price is $7.28 ($0.70 more, 9.62% over).",
+   "clauses": [
+    {
+     "chunk_id": 46,
+     "vendor_id": 7,
+     "source": "contracts/V007.md",
+     "clause_ref": "3.2 Price changes",
+     "heading": "Price changes",
+     "text": "Vendor may adjust prices once each calendar year, by no more than 5 percent of the previous price, with 60 days' written notice. No increase applies to a purchase order accepted before the notice date.",
+     "distance": 0.38249073132927713
+    },
+    {
+     "chunk_id": 44,
+     "vendor_id": 7,
+     "source": "contracts/V007.md",
+     "clause_ref": "2.1 Orders",
+     "heading": "Orders",
+     "text": "Buyer orders by purchase order and Vendor invoices only what is on an accepted purchase order.",
+     "distance": 0.5304740053132762
+    },
+    {
+     "chunk_id": 49,
+     "vendor_id": 7,
+     "source": "contracts/V007.md",
+     "clause_ref": "4.2 Freight and handling",
+     "heading": "Freight and handling",
+     "text": "For orders with a subtotal under $2,000 Vendor may add freight at actual carrier cost, and will send a copy of the carrier invoice on request. Orders of $2,000 or more ship freight prepaid. Handling and fuel charges are not permitted.",
+     "distance": 0.5788424517104087
+    }
+   ]
+  },
+  {
+   "invoice": "inv_036.pdf",
+   "vendor_code": "V004",
+   "exception_type": "freight_charge",
+   "charge": "The invoice includes a charge of $88.82 described as 'Freight and fuel surcharge' (quantity 1, $88.82 each). It is not a line on purchase order PO-2026-0020.",
+   "clauses": [
+    {
+     "chunk_id": 35,
+     "vendor_id": 4,
+     "source": "contracts/V004.md",
+     "clause_ref": "4.2 Freight and handling",
+     "heading": "Freight and handling",
+     "text": "All delivery costs are included in the unit prices. Vendor shall not invoice freight, shipping, fuel, handling or any other delivery charge separately, whatever the size of the order.",
+     "distance": 0.3733917029629108
+    },
+    {
+     "chunk_id": 36,
+     "vendor_id": 4,
+     "source": "contracts/V004.md",
+     "clause_ref": "4.3 Shortages and damage",
+     "heading": "Shortages and damage",
+     "text": "Vendor invoices only for goods delivered and accepted. Goods short-shipped are not billed.",
+     "distance": 0.4508919774422673
+    },
+    {
+     "chunk_id": 38,
+     "vendor_id": 4,
+     "source": "contracts/V004.md",
+     "clause_ref": "5.2 Late payment",
+     "heading": "Late payment",
+     "text": "No late fee or interest is charged on overdue invoices. Vendor may suspend new shipments if an undisputed invoice is more than 60 days overdue.",
+     "distance": 0.5955651047488977
+    }
+   ]
+  },
+  {
+   "invoice": "inv_042.pdf",
+   "vendor_code": "V004",
+   "exception_type": "freight_charge",
+   "charge": "The invoice includes a charge of $161.90 described as 'Freight and fuel surcharge' (quantity 1, $161.90 each). It is not a line on purchase order PO-2026-0018.",
+   "clauses": [
+    {
+     "chunk_id": 35,
+     "vendor_id": 4,
+     "source": "contracts/V004.md",
+     "clause_ref": "4.2 Freight and handling",
+     "heading": "Freight and handling",
+     "text": "All delivery costs are included in the unit prices. Vendor shall not invoice freight, shipping, fuel, handling or any other delivery charge separately, whatever the size of the order.",
+     "distance": 0.3733917029629108
+    },
+    {
+     "chunk_id": 36,
+     "vendor_id": 4,
+     "source": "contracts/V004.md",
+     "clause_ref": "4.3 Shortages and damage",
+     "heading": "Shortages and damage",
+     "text": "Vendor invoices only for goods delivered and accepted. Goods short-shipped are not billed.",
+     "distance": 0.4508919774422673
+    },
+    {
+     "chunk_id": 38,
+     "vendor_id": 4,
+     "source": "contracts/V004.md",
+     "clause_ref": "5.2 Late payment",
+     "heading": "Late payment",
+     "text": "No late fee or interest is charged on overdue invoices. Vendor may suspend new shipments if an undisputed invoice is more than 60 days overdue.",
+     "distance": 0.5955651047488977
+    }
+   ]
+  }
+ ]
+}

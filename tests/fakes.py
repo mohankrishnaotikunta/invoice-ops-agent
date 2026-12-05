@@ -39,3 +39,24 @@ class ScriptedLLM(LLMClient):
             raise reply
         text = reply if isinstance(reply, str) else json.dumps(reply)
         return RawCompletion(text, input_tokens=100, output_tokens=50)
+
+
+class FakeEmbedder:
+    """A deterministic stand-in for the sentence-transformer: each word is hashed into one of 384
+    slots, so texts that share words are close and texts that do not are not. It lets retrieval
+    tests run with no model download, and with a known, explainable ordering."""
+
+    DIMS = 384
+
+    def embed(self, texts: Sequence[str]) -> list[list[float]]:
+        import re
+        import zlib
+
+        vectors = []
+        for text in texts:
+            vector = [0.0] * self.DIMS
+            for word in re.findall(r"[a-z0-9]+", text.lower()):
+                vector[zlib.crc32(word.encode()) % self.DIMS] += 1.0
+            norm = sum(x * x for x in vector) ** 0.5 or 1.0
+            vectors.append([x / norm for x in vector])
+        return vectors

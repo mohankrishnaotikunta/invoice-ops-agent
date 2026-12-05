@@ -2,7 +2,8 @@
 
     uv run python tasks.py <command>
 
-Commands: up, down, logs, test, lint, fmt, smoke, seed, download, accuracy, run-all, eval.
+Commands: up, down, logs, test, lint, fmt, smoke, seed, download, contracts, retrieval,
+checks, judge, accuracy, run-all, eval.
 Extra arguments after `accuracy` are passed to the script, e.g. `accuracy --limit 5`.
 Each command prints what it runs, and exits with the failing step's exit code.
 """
@@ -90,6 +91,22 @@ TASKS: dict[str, tuple[str, Callable[[], int]]] = {
             ["uv", "run", "python", "data/download.py"],
             ["uv", "run", "python", "data/degrade.py"],
         ),
+    ),
+    "contracts": (
+        "load vendor contracts + embeddings into the database (after seed and download)",
+        lambda: run(["uv", "run", "python", "data/load_contracts.py"]),
+    ),
+    "retrieval": (
+        "contract clause retrieval: top-3 hit rate on evals/contract_questions.json",
+        lambda: run(["uv", "run", "python", "evals/contract_retrieval.py"]),
+    ),
+    "checks": (
+        "run the deterministic checks on the golden set and compare with its answer keys",
+        lambda: run(["uv", "run", "python", "scripts/run_golden_checks.py"]),
+    ),
+    "judge": (
+        "judge golden freight/price exceptions against contracts with the local model",
+        lambda: run(["uv", "run", "python", "scripts/judge_golden_charges.py"]),
     ),
     "accuracy": ("extraction accuracy per data source (OCR in Docker)", accuracy),
     "run-all": ("process every invoice in data/invoices/", not_yet("Phase 7")),

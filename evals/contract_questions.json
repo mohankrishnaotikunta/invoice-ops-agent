@@ -1,0 +1,25 @@
+{
+  "about": "Retrieval eval for app/contracts.py find_clauses. Each question is asked of one vendor's contract; a hit means the expected clause is among the top 3 retrieved. expected_clause is the clause number as it appears in the contract. 'own' contracts are the short ones we wrote (data/contracts/); 'cuad' are real agreements from the CUAD dataset, assigned to a vendor by data/load_contracts.py.",
+  "questions": [
+    {"vendor_code": "V001", "kind": "own", "question": "Can Blue Ridge bill us more than the purchase order price?", "expected_clause": "3.2"},
+    {"vendor_code": "V001", "kind": "own", "question": "Who pays for shipping when the order is small?", "expected_clause": "4.2"},
+    {"vendor_code": "V001", "kind": "own", "question": "What interest applies if we pay an undisputed invoice after the due date?", "expected_clause": "5.2"},
+    {"vendor_code": "V002", "kind": "own", "question": "How much can the vendor raise prices each year and how much warning must it give?", "expected_clause": "3.2"},
+    {"vendor_code": "V002", "kind": "own", "question": "Is a fuel surcharge allowed on our orders?", "expected_clause": "4.2"},
+    {"vendor_code": "V002", "kind": "own", "question": "What restocking fee applies if we send goods back?", "expected_clause": "6.1"},
+    {"vendor_code": "V004", "kind": "own", "question": "Can the vendor add a separate delivery charge to the invoice?", "expected_clause": "4.2"},
+    {"vendor_code": "V004", "kind": "own", "question": "Is there any penalty for paying an invoice late?", "expected_clause": "5.2"},
+    {"vendor_code": "V004", "kind": "own", "question": "For how many months are the prices held firm?", "expected_clause": "3.1"},
+    {"vendor_code": "V007", "kind": "own", "question": "What is the largest annual price increase the vendor may apply?", "expected_clause": "3.2"},
+    {"vendor_code": "V007", "kind": "own", "question": "When is freight charged to us and when is it free?", "expected_clause": "4.2"},
+    {"vendor_code": "V007", "kind": "own", "question": "How quickly must we tell the vendor that we dispute an amount?", "expected_clause": "5.3"},
+    {"vendor_code": "V008", "kind": "own", "question": "What is the most the vendor may charge for freight on one shipment?", "expected_clause": "4.2"},
+    {"vendor_code": "V008", "kind": "own", "question": "How many days do we have to pay an invoice?", "expected_clause": "5.1"},
+    {"vendor_code": "V003", "kind": "cuad", "question": "When does the supplier send its invoice and how long does the buyer have to pay it?", "expected_clause": "4.4"},
+    {"vendor_code": "V003", "kind": "cuad", "question": "How long does the buyer have to inspect a lot after it arrives?", "expected_clause": "5.6"},
+    {"vendor_code": "V006", "kind": "cuad", "question": "What interest is charged when an invoice is paid late?", "expected_clause": "5.6"},
+    {"vendor_code": "V006", "kind": "cuad", "question": "What happens when a discrepancy is found in an invoice?", "expected_clause": "5.7"},
+    {"vendor_code": "V009", "kind": "cuad", "question": "How long does a party have to fix a breach before the other can terminate?", "expected_clause": "10.3"},
+    {"vendor_code": "V010", "kind": "cuad", "question": "What can the seller do if the buyer pays late?", "expected_clause": "3.8"}
+  ]
+}

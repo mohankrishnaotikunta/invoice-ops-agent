@@ -595,3 +595,50 @@ run. No paid call is made before that estimate is approved.
   hand (Day 2 review) do not change the result. Normal use compares against everything received.
 - **Golden facts come from the answer keys, not from the LLM.** End-to-end (PDF to extraction to
   checks) accuracy is what Phase 7 `run-all` and Phase 10 measure.
+
+
+## Phase 6: Contract lookup with verified citations (2026-12-05)
+
+### What was built
+- `app/contracts.py`: chunks a contract by numbered clause, embeds with all-MiniLM-L6-v2 (384 dims),
+  stores in pgvector (`contract_chunks`), retrieves the vendor's closest clauses by cosine
+  distance, and asks the LLM whether a freight or price charge is allowed.
+- `data/contracts/V001, V002, V004, V007, V008.md`: our own short contracts. `data/download.py
+  --only cuad` fetches five real CUAD agreements for the other vendors; `data/load_contracts.py`
+  loads everything.
+- `evals/contract_retrieval.py` (top-3 hit rate) and `scripts/judge_golden_charges.py`.
+- Tasks: `contracts`, `retrieval`, `judge`, `checks`. CPU-only PyTorch (uv explicit index) so the
+  Docker image does not pull 43 NVIDIA packages; the model is baked into the image.
+- 321 tests pass (47 unit + 16 integration for contracts), 1 skipped (Tesseract, Docker only).
+
+### Decisions, in plain language
+- **Retrieval is filtered by vendor first.** A V004 invoice can only ever be judged against V004's
+  contract, so a better-matching clause from another vendor cannot leak in.
+- **The model's citation is checked in code.** The `clause_ref` it returns must be one of the
+  clauses we retrieved. If not, the answer becomes `unclear`. A yes/no without a verified citation
+  is also `unclear`; so is an LLM failure; with no contract we do not call the model at all.
+- **The judge only explains.** It has no path to approve or pay; its output is attached to the
+  exception for the human reviewer.
+- **Charge and clause text sit inside delimiter tags** and the prompt says they are data.
+- **Chunking differs by source**: markdown headings for ours, numbered sections for CUAD plain text.
+
+### Results
+- Retrieval top-3: **20/20** (own 14/14, CUAD 6/6); expected clause ranked first 16/20. The questions
+  were written by me against the same contracts, so this is optimistic; a harder paraphrase set is
+  planned for Phase 10.
+- Judge on the 6 golden freight/price exceptions: **6/6 verified citations**. Against the answer key
+  as first written 4/6; I then corrected the inv_012 key (the line reads "Freight and fuel
+  surcharge", which V008 excludes, so the model's "no" was right) giving **5/6**. The remaining
+  miss is inv_002 (V008, 9.2% rise allowed only after notice): the model gave a wrong answer with
+  a real citation. The key correction is commented in the script.
+
+### Done when
+- Freight and price exceptions get a verified clause citation: **PASS (6/6)**.
+- Top-3 retrieval hit rate printed: **PASS (`tasks.py retrieval`)**.
+
+### Deferred / known issues
+- Contracts are not wired into ingestion; Phase 7's workflow will call `judge_exception`.
+- Numeric reasoning errors (like inv_002) are not caught by code; the human reviews the citation.
+- CI needs `REQUIRE_EMBEDDINGS=1` and a cached model.
+- A subsection written inline with a single space before its number can merge into the prior chunk.
+- Disk is near full (4 GB free); the Docker image is 4.45 GB.

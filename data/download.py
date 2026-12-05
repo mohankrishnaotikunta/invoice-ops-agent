@@ -14,6 +14,9 @@ Sources
   members (a few MB in total).
 - MIDD (Zenodo 5113009, CC BY 4.0): the Zenodo record holds only IOB-tagged NER annotations
   (token + tag per row), NOT the scanned PDFs. We use it as a TEXT-ONLY source ("no OCR").
+- CUAD v1 (Zenodo 4595826, CC BY 4.0): 510 real SEC-filed contracts. We keep five supply and
+  transportation agreements (full text) to give vendors realistic, messy contracts (Phase 6). The
+  zip is 106 MB, so, as with FATURA, only the chosen members are fetched.
 - Kaggle "Company Documents Dataset" (ayoubcherguelaine, Apache 2.0): Northwind-based PDFs.
 - Kaggle "High-Quality Invoice Images for OCR" (osamahosamabdellatif, ODbL): images + the
   published annotation rows (JSON fields and OCR text) for the sampled images.
@@ -52,6 +55,16 @@ CREDENTIAL_VARS = ("KAGGLE_API_TOKEN", "KAGGLE_KEY")
 
 FATURA_URL = "https://zenodo.org/api/records/10371464/files/FATURA2.zip/content"
 MIDD_URL = "https://zenodo.org/api/records/5113009/files/IOB.rar/content"
+CUAD_URL = "https://zenodo.org/api/records/4595826/files/CUAD_v1.zip/content"
+# Chosen by hand (not sampled): supply and transportation agreements, matched to the synthetic
+# vendors' products. data/load_contracts.py assigns each to a vendor.
+CUAD_FILES = [
+    "INTERSECTENT,INC_05_11_2020-EX-10.1-SUPPLY AGREEMENT.txt",
+    "Apollo Endosurgery - Manufacturing and Supply Agreement.txt",
+    "DYNAMEXINC_06_06_1996-EX-10.4-TRANSPORTATION SERVICES AGREEMENT.txt",
+    "MEDIWOUNDLTD_01_15_2014-EX-10.6-SUPPLY AGREEMENT.txt",
+    "VAPOTHERM, INC. - Manufacturing and Supply Agreement.txt",
+]
 COMPANY_DOCS = "ayoubcherguelaine/company-documents-dataset"
 INVOICE_IMAGES = "osamahosamabdellatif/high-quality-invoice-images-for-ocr"
 INVOICE_IMAGES_CSV = "batch_1/batch_1/batch1_1.csv"
@@ -193,6 +206,28 @@ def fetch_fatura(limit: int, client: httpx.Client) -> str:
         files=files,
     )
     return f"{len(sample)} images + annotations, {remote.bytes_fetched / 1e6:.1f} MB fetched"
+
+
+def fetch_cuad(limit: int, client: httpx.Client) -> str:
+    """The `limit` argument is ignored: the five agreements are chosen by name, not sampled."""
+    target = fresh_dir(RAW_DIR / "cuad")
+    remote = HttpRangeFile(CUAD_URL, client)
+    archive = zipfile.ZipFile(remote)
+    members = {Path(n).name: n for n in archive.namelist() if "full_contract_txt" in n}
+    missing = [name for name in CUAD_FILES if name not in members]
+    if missing:
+        raise FileNotFoundError(f"not in the CUAD zip: {missing}")
+    for name in CUAD_FILES:
+        (target / name).write_bytes(archive.read(members[name]))
+    write_manifest(
+        target,
+        source="Contract Understanding Atticus Dataset (CUAD) v1 (Zenodo record 4595826)",
+        url="https://zenodo.org/records/4595826",
+        license="CC BY 4.0",
+        citation="Hendrycks, Burns, Chen, Ball. CUAD. NeurIPS Datasets and Benchmarks (2021)",
+        files=CUAD_FILES,
+    )
+    return f"{len(CUAD_FILES)} agreements, {remote.bytes_fetched / 1e6:.1f} MB fetched"
 
 
 def fetch_midd(limit: int, client: httpx.Client) -> str:
@@ -339,15 +374,18 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--limit", type=int, default=DEFAULT_LIMIT, help="documents per source")
     parser.add_argument(
-        "--only", choices=["fatura", "midd", "company_documents", "invoice_images"], nargs="*"
+        "--only",
+        choices=["fatura", "midd", "cuad", "company_documents", "invoice_images"],
+        nargs="*",
     )
     args = parser.parse_args()
-    wanted = set(args.only or ["fatura", "midd", "company_documents", "invoice_images"])
+    wanted = set(args.only or ["fatura", "midd", "cuad", "company_documents", "invoice_images"])
 
     client = httpx.Client(timeout=120)
     jobs: dict[str, tuple[bool, Callable[[], str]]] = {
         "fatura": (False, lambda: fetch_fatura(args.limit, client)),
         "midd": (False, lambda: fetch_midd(args.limit, client)),
+        "cuad": (False, lambda: fetch_cuad(args.limit, client)),
         "company_documents": (True, lambda: fetch_company_documents(args.limit)),
         "invoice_images": (True, lambda: fetch_invoice_images(args.limit)),
     }

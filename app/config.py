@@ -37,6 +37,9 @@ class Settings(BaseSettings):
     erp_failure_seed: int | None = None  # set for a reproducible sequence of faults
     erp_slow_seconds: float = 5.0
 
+    # Contract clause embeddings (app/contracts.py): 384 dimensions, matches contract_chunks.
+    embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+
     # Deterministic checks (app/checks.py). Phase 9 moves these into per-client tenant config.
     # An invoice unit price may exceed the PO price by this many percent before it is an exception.
     price_tolerance_pct: Decimal = Field(default=Decimal("2"), ge=0)

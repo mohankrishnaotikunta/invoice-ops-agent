@@ -48,6 +48,10 @@ infra/      Terraform (later, not part of the 5-day build)
 - `uv run python tasks.py seed` migrate and seed the database, generate synthetic invoices
 - `uv run python tasks.py download` fetch public dataset samples into `data/raw/` (Kaggle needs a token)
 - `uv run python tasks.py accuracy` extraction accuracy, one row per data source (runs in Docker for Tesseract)
+- `uv run python tasks.py checks` run the deterministic checks on the golden set (Phase 5)
+- `uv run python tasks.py contracts` load vendor contracts and embeddings (after `seed` and `download`)
+- `uv run python tasks.py retrieval` contract clause retrieval, top-3 hit rate (Phase 6)
+- `uv run python tasks.py judge` judge golden freight/price exceptions against contracts (needs Ollama)
 - `uv run python tasks.py run-all` process every invoice in `data/invoices/`
 - `uv run python tasks.py test` ruff + pytest
 - `uv run python tasks.py eval` run the eval harness, write `evals/report.md`

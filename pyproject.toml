@@ -21,9 +21,11 @@ dependencies = [
     "pytesseract>=0.3.13",
     "python-multipart>=0.0.34",
     "reportlab>=4.2",
+    "sentence-transformers>=3.0",
     "six>=1.17.0",
     "sqlalchemy>=2.0.30",
     "structlog>=24.4",
+    "torch>=2.4",  # direct, so the CPU-only index below applies (see [tool.uv.sources])
     "uvicorn[standard]>=0.30",
 ]
 
@@ -36,6 +38,17 @@ dev = [
 # This is an application, not a library: uv installs dependencies only.
 [tool.uv]
 package = false
+
+# sentence-transformers needs PyTorch. The default Linux wheel bundles several GB of CUDA
+# libraries; embedding short clauses on a CPU needs none of that, so use the CPU-only build
+# everywhere (host and Docker image).
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [tool.ruff]
 line-length = 100

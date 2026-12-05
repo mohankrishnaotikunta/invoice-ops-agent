@@ -19,6 +19,17 @@ AI accounts-payable exception agent (work in progress). See `PHASES.md` for the 
   JPEG compression; fixed seed, parameters recorded per image). OCR accuracy is reported
   separately for clean and degraded images. Treat the degraded numbers as an approximation of
   scan quality, not a measurement on real scans.
+- **Vendor contracts** (`uv run python tasks.py contracts`, after `seed` and `download`): five short
+  fictional contracts in `data/contracts/` (V001, V002, V004, V007, V008; numbered clauses, e.g.
+  4.2 freight, 3.2 price changes) plus five real supply and transportation agreements from the
+  CUAD dataset (CC BY 4.0, public SEC filings) mapped to the other vendors. Chunked by clause,
+  embedded with all-MiniLM-L6-v2 and stored in pgvector.
+- **Contract retrieval** (`uv run python tasks.py retrieval`): 20 questions, each with the clause
+  that answers it. Top-3 hit rate **20/20** (expected clause ranked first in 16/20). Hand-written
+  questions on the same documents, so treat it as an optimistic baseline.
+- **Contract judge** (`uv run python tasks.py judge`, needs Ollama): for the 6 golden freight and
+  price exceptions, every answer cites a retrieved clause (6/6 verified in code). 5/6 match what
+  the contract says; the one miss is a model error that the code cannot catch (see BUILD_LOG).
 
 ## Extraction accuracy
 
