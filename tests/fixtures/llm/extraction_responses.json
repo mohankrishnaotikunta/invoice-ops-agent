@@ -1,32 +1,32 @@
 {
- "4b2babd7e2300d9c61244d97beaaca4e24307aa18f7bd67edae8c64ee9a15e3a": {
-  "input_tokens": 568,
-  "output_tokens": 254,
-  "text": "{\n  \"vendor_name\": \"Sandhills Sterile Packaging\",\n  \"invoice_number\": \"6720\",\n  \"invoice_date\": \"2026-09-05\",\n  \"po_number\": \"PO-2026-0022\",\n  \"lines\": [\n    {\n      \"sku\": \"WND-FOM-4\",\n      \"description\": \"Foam wound dressing 4x4 in, box of 10\",\n      \"quantity\": 56,\n      \"unit_price\": 30.59,\n      \"line_total\": 1713.04\n    },\n    {\n      \"sku\": \"BLS-PRS-1\",\n      \"description\": \"Blood pressure cuff adult, reusable\",\n      \"quantity\": 25,\n      \"unit_price\": 14.47,\n      \"line_total\": 361.75\n    }\n  ],\n  \"subtotal\": 2074.79,\n  \"tax\": 0.00,\n  \"total\": 2174.79,\n  \"remit_to_bank_last4\": \"3761\"\n}"
- },
- "5c4c0bb1e5a735eb91bc19f2a78277552ac320dd53589067554039b4b88ef269": {
+ "249957c80a7018e1226399c2c3f5f266679c2259ab6b4219d61d03ee79c2bd71": {
   "input_tokens": 570,
-  "output_tokens": 391,
-  "text": "{\n  \"vendor_name\": \"Blue Ridge Surgical Supply\",\n  \"invoice_number\": \"INV-02552\",\n  \"invoice_date\": \"2026-11-12\",\n  \"po_number\": \"PO-2026-0005\",\n  \"lines\": [\n    {\n      \"sku\": \"ALC-PAD-200\",\n      \"description\": \"Alcohol prep pads, box of 200\",\n      \"quantity\": 500,\n      \"unit_price\": 3.03,\n      \"line_total\": 1515.00\n    },\n    {\n      \"sku\": \"IVC-20G-50\",\n      \"description\": \"IV catheter 20G, box of 50\",\n      \"quantity\": 50,\n      \"unit_price\": 61.15,\n      \"line_total\": 3057.50\n    },\n    {\n      \"sku\": \"TUB-OXY-7\",\n      \"description\": \"Oxygen tubing 7 ft, each\",\n      \"quantity\": 250,\n      \"unit_price\": 1.22,\n      \"line_total\": 305.00\n    },\n    {\n      \"sku\": \"GLV-SUR-7\",\n      \"description\": \"Sterile surgical gloves, size 7, pair\",\n      \"quantity\": 10,\n      \"unit_price\": 1.32,\n      \"line_total\": 13.20\n    }\n  ],\n  \"subtotal\": 4890.70,\n  \"tax\": 0.00,\n  \"total\": 4890.70,\n  \"remit_to_bank_last4\": \"2323\"\n}"
+  "output_tokens": 396,
+  "text": "{\n  \"vendor_name\": \"Blue Ridge Surgical Supply\",\n  \"invoice_number\": \"INV-02552\",\n  \"invoice_date\": \"2026-11-12\",\n  \"po_number\": \"PO-2026-0005\",\n  \"remit_to_bank_last4\": \"2323\",\n  \"lines\": [\n    {\n      \"sku\": \"ALC-PAD-200\",\n      \"description\": \"Alcohol prep pads, box of 200\",\n      \"quantity\": 500,\n      \"unit_price\": 3.03,\n      \"line_total\": 1515.00\n    },\n    {\n      \"sku\": \"IVC-20G-50\",\n      \"description\": \"IV catheter 20G, box of 50\",\n      \"quantity\": 50,\n      \"unit_price\": 61.15,\n      \"line_total\": 3057.50\n    },\n    {\n      \"sku\": \"TUB-OXY-7\",\n      \"description\": \"Oxygen tubing 7 ft, each\",\n      \"quantity\": 250,\n      \"unit_price\": 1.22,\n      \"line_total\": 305.00\n    },\n    {\n      \"sku\": \"GLV-SUR-7\",\n      \"description\": \"Sterile surgical gloves, size 7, pair\",\n      \"quantity\": 10,\n      \"unit_price\": 1.32,\n      \"line_total\": 13.20\n    }\n  ],\n  \"subtotal\": 4890.70,\n  \"taxes\": [\n    0.0\n  ],\n  \"total\": 4890.70\n}"
  },
- "5f7f5379399de31b5552576451cbde6f99d50aad48583b842e29a4c483f34c5e": {
-  "input_tokens": 488,
-  "output_tokens": 254,
-  "text": "{\n  \"vendor_name\": \"Sandhills Sterile Packaging\",\n  \"invoice_number\": \"6720\",\n  \"invoice_date\": \"2026-09-05\",\n  \"po_number\": \"PO-2026-0022\",\n  \"lines\": [\n    {\n      \"sku\": \"WND-FOM-4\",\n      \"description\": \"Foam wound dressing 4x4 in, box of 10\",\n      \"quantity\": 56,\n      \"unit_price\": 30.59,\n      \"line_total\": 1713.04\n    },\n    {\n      \"sku\": \"BLS-PRS-1\",\n      \"description\": \"Blood pressure cuff adult, reusable\",\n      \"quantity\": 25,\n      \"unit_price\": 14.47,\n      \"line_total\": 361.75\n    }\n  ],\n  \"subtotal\": 2074.79,\n  \"tax\": 0.0,\n  \"total\": 2174.79,\n  \"remit_to_bank_last4\": \"3761\"\n}"
+ "38a4590ef4b5c4bb9e9292511893ee042b9a00b70bb9fba1d9d1aae381ec08ce": {
+  "input_tokens": 568,
+  "output_tokens": 260,
+  "text": "{\n  \"vendor_name\": \"Sandhills Sterile Packaging\",\n  \"invoice_number\": \"6720\",\n  \"invoice_date\": \"2026-09-05\",\n  \"po_number\": \"PO-2026-0022\",\n  \"remit_to_bank_last4\": \"3761\",\n  \"lines\": [\n    {\n      \"sku\": \"WND-FOM-4\",\n      \"description\": \"Foam wound dressing 4x4 in, box of 10\",\n      \"quantity\": 56,\n      \"unit_price\": 30.59,\n      \"line_total\": 1713.04\n    },\n    {\n      \"sku\": \"BLS-PRS-1\",\n      \"description\": \"Blood pressure cuff adult, reusable\",\n      \"quantity\": 25,\n      \"unit_price\": 14.47,\n      \"line_total\": 361.75\n    }\n  ],\n  \"subtotal\": 2074.79,\n  \"taxes\": [\n    0.0\n  ],\n  \"total\": 2174.79\n}"
  },
- "79f3ca6f6f648cf350296352a84b89dcaa65935a5996e525416a697347bca1ef": {
-  "input_tokens": 525,
-  "output_tokens": 284,
-  "text": "{\n  \"vendor_name\": \"TIDEWATER DIAGNOSTICS\",\n  \"invoice_number\": \"V003-004134\",\n  \"invoice_date\": \"2026-11-08\",\n  \"po_number\": \"PO-2026-0015\",\n  \"lines\": [\n    {\n      \"sku\": \"SPC-CUP-100\",\n      \"description\": \"SPECIMEN CUPS 4 OZ, STERILE, CASE OF 100\",\n      \"quantity\": 100,\n      \"unit_price\": 15.84,\n      \"line_total\": 1584.00\n    },\n    {\n      \"sku\": \"MSK-N95-20\",\n      \"description\": \"N95 RESPIRATORS, BOX OF 20\",\n      \"quantity\": 200,\n      \"unit_price\": 24.05,\n      \"line_total\": 4810.00\n    }\n  ],\n  \"subtotal\": 6394.00,\n  \"tax\": 0.00,\n  \"total\": 6394.00,\n  \"remit_to_bank_last4\": \"3164\"\n}"
- },
- "ab7f7651dde5e93f5303affc720bc035478ea5b48a818bacfb29570d77bee55e": {
+ "3e18f0b10eff24980c9e13a8a52efa3ecfe76c89415561ece72d2d52c9283777": {
   "input_tokens": 504,
-  "output_tokens": 207,
-  "text": "{\n  \"vendor_name\": \"Catawba Medical Products\",\n  \"invoice_number\": \"6634\",\n  \"invoice_date\": \"2026-08-18\",\n  \"po_number\": \"PO-2026-0006\",\n  \"lines\": [\n    {\n      \"sku\": \"GZE-4X4-200\",\n      \"description\": \"Gauze sponges 4x4 in, 12-ply, pack of 200\",\n      \"quantity\": 250,\n      \"unit_price\": 7.06,\n      \"line_total\": 1765.00\n    }\n  ],\n  \"subtotal\": 1765.00,\n  \"tax\": 0.00,\n  \"total\": 1765.00,\n  \"remit_to_bank_last4\": \"2439\"\n}"
+  "output_tokens": 213,
+  "text": "{\n  \"vendor_name\": \"Catawba Medical Products\",\n  \"invoice_number\": \"6634\",\n  \"invoice_date\": \"2026-08-18\",\n  \"po_number\": \"PO-2026-0006\",\n  \"remit_to_bank_last4\": \"2439\",\n  \"lines\": [\n    {\n      \"sku\": \"GZE-4X4-200\",\n      \"description\": \"Gauze sponges 4x4 in, 12-ply, pack of 200\",\n      \"quantity\": 250,\n      \"unit_price\": 7.06,\n      \"line_total\": 1765.00\n    }\n  ],\n  \"subtotal\": 1765.00,\n  \"taxes\": [\n    0.0\n  ],\n  \"total\": 1765.00\n}"
  },
- "baed64488981350e3d23b75cea4241d1e39660e21a5d18ea4fb8d399d1c45650": {
+ "8d8a51fdbeb292aee74ba89c76171e2609675887d438b3a954473ce65a86d4c2": {
   "input_tokens": 576,
-  "output_tokens": 403,
-  "text": "{\n  \"vendor_name\": \"Haw River Lab Supply\",\n  \"invoice_number\": \"2122\",\n  \"invoice_date\": \"2026-09-10\",\n  \"po_number\": \"PO-2026-0037\",\n  \"lines\": [\n    {\n      \"sku\": \"GLV-NIT-S\",\n      \"description\": \"Nitrile exam gloves, small, box of 100\",\n      \"quantity\": 25,\n      \"unit_price\": 8.96,\n      \"line_total\": 224.00\n    },\n    {\n      \"sku\": \"SYR-10ML-100\",\n      \"description\": \"Syringe 10 mL luer lock, box of 100\",\n      \"quantity\": 25,\n      \"unit_price\": 19.51,\n      \"line_total\": 487.75\n    },\n    {\n      \"sku\": \"GWN-ISO-L\",\n      \"description\": \"Isolation gown, level 2, large\",\n      \"quantity\": 25,\n      \"unit_price\": 2.29,\n      \"line_total\": 57.25\n    },\n    {\n      \"sku\": \"SYR-3ML-100\",\n      \"description\": \"Syringe 3 mL luer lock, box of 100\",\n      \"quantity\": 250,\n      \"unit_price\": 15.57,\n      \"line_total\": 3892.50\n    }\n  ],\n  \"subtotal\": 4661.50,\n  \"tax\": 0.00,\n  \"total\": 4661.50,\n  \"remit_to_bank_last4\": \"1584\"\n}"
+  "output_tokens": 409,
+  "text": "{\n  \"vendor_name\": \"Haw River Lab Supply\",\n  \"invoice_number\": \"2122\",\n  \"invoice_date\": \"2026-09-10\",\n  \"po_number\": \"PO-2026-0037\",\n  \"remit_to_bank_last4\": \"1584\",\n  \"lines\": [\n    {\n      \"sku\": \"GLV-NIT-S\",\n      \"description\": \"Nitrile exam gloves, small, box of 100\",\n      \"quantity\": 25,\n      \"unit_price\": 8.96,\n      \"line_total\": 224.00\n    },\n    {\n      \"sku\": \"SYR-10ML-100\",\n      \"description\": \"Syringe 10 mL luer lock, box of 100\",\n      \"quantity\": 25,\n      \"unit_price\": 19.51,\n      \"line_total\": 487.75\n    },\n    {\n      \"sku\": \"GWN-ISO-L\",\n      \"description\": \"Isolation gown, level 2, large\",\n      \"quantity\": 25,\n      \"unit_price\": 2.29,\n      \"line_total\": 57.25\n    },\n    {\n      \"sku\": \"SYR-3ML-100\",\n      \"description\": \"Syringe 3 mL luer lock, box of 100\",\n      \"quantity\": 250,\n      \"unit_price\": 15.57,\n      \"line_total\": 3892.50\n    }\n  ],\n  \"subtotal\": 4661.50,\n  \"taxes\": [\n    0.00\n  ],\n  \"total\": 4661.50\n}"
+ },
+ "deae08dfa767a3cf6657fa00145121ac6bb124f454c7a80578abdcc3ade9428f": {
+  "input_tokens": 525,
+  "output_tokens": 289,
+  "text": "{\n  \"vendor_name\": \"TIDEWATER DIAGNOSTICS\",\n  \"invoice_number\": \"V003-004134\",\n  \"invoice_date\": \"2026-11-08\",\n  \"po_number\": \"PO-2026-0015\",\n  \"remit_to_bank_last4\": \"3164\",\n  \"lines\": [\n    {\n      \"sku\": \"SPC-CUP-100\",\n      \"description\": \"SPECIMEN CUPS 4 OZ, STERILE, CASE OF 100\",\n      \"quantity\": 100,\n      \"unit_price\": 15.84,\n      \"line_total\": 1584.00\n    },\n    {\n      \"sku\": \"MSK-N95-20\",\n      \"description\": \"N95 RESPIRATORS, BOX OF 20\",\n      \"quantity\": 200,\n      \"unit_price\": 24.05,\n      \"line_total\": 4810.00\n    }\n  ],\n  \"subtotal\": 6394.00,\n  \"taxes\": [\n    0.00\n  ],\n  \"total\": 6394.00\n}"
+ },
+ "f915c455a37efa46a6cf43f2e827311d9cb1780ea5c5a0ceab126a264a272bb1": {
+  "input_tokens": 488,
+  "output_tokens": 260,
+  "text": "{\n  \"vendor_name\": \"Sandhills Sterile Packaging\",\n  \"invoice_number\": \"6720\",\n  \"invoice_date\": \"2026-09-05\",\n  \"po_number\": \"PO-2026-0022\",\n  \"remit_to_bank_last4\": \"3761\",\n  \"lines\": [\n    {\n      \"sku\": \"WND-FOM-4\",\n      \"description\": \"Foam wound dressing 4x4 in, box of 10\",\n      \"quantity\": 56,\n      \"unit_price\": 30.59,\n      \"line_total\": 1713.04\n    },\n    {\n      \"sku\": \"BLS-PRS-1\",\n      \"description\": \"Blood pressure cuff adult, reusable\",\n      \"quantity\": 25,\n      \"unit_price\": 14.47,\n      \"line_total\": 361.75\n    }\n  ],\n  \"subtotal\": 2074.79,\n  \"taxes\": [\n    0.0\n  ],\n  \"total\": 2174.79\n}"
  }
 }

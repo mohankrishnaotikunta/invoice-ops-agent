@@ -2,7 +2,8 @@
 
     uv run python tasks.py <command>
 
-Commands: up, down, logs, test, lint, fmt, smoke, seed, download, run-all, eval.
+Commands: up, down, logs, test, lint, fmt, smoke, seed, download, accuracy, run-all, eval.
+Extra arguments after `accuracy` are passed to the script, e.g. `accuracy --limit 5`.
 Each command prints what it runs, and exits with the failing step's exit code.
 """
 
@@ -10,8 +11,11 @@ import argparse
 import subprocess
 import sys
 from collections.abc import Callable
+from pathlib import Path
 
 Step = list[str]
+ROOT = Path(__file__).resolve().parent
+EXTRA: list[str] = []  # arguments after the command, for tasks that pass them on
 
 
 def run(*steps: Step) -> int:
@@ -36,6 +40,21 @@ LINT: list[Step] = [
     ["uv", "run", "ruff", "check", "."],
     ["uv", "run", "ruff", "format", "--check", "."],
 ]
+
+
+def accuracy() -> int:
+    """Run the accuracy script inside the API image, which has Tesseract installed, so OCR works
+    the same on every machine. Code and data are mounted, so no rebuild is needed after edits.
+    The container reaches Ollama on the host (OLLAMA_HOST in docker-compose.yml)."""
+    mounts = []
+    for folder in ("app", "scripts", "data"):
+        mounts += ["-v", f"{ROOT / folder}:/app/{folder}"]
+    return run(
+        ["docker", "compose", "build", "api"],
+        ["docker", "compose", "run", "--rm", "--no-deps", "-T", *mounts, "api"]
+        + ["uv", "run", "--no-sync", "python", "scripts/extraction_accuracy.py", *EXTRA],
+    )
+
 
 TASKS: dict[str, tuple[str, Callable[[], int]]] = {
     "up": (
@@ -72,6 +91,7 @@ TASKS: dict[str, tuple[str, Callable[[], int]]] = {
             ["uv", "run", "python", "data/degrade.py"],
         ),
     ),
+    "accuracy": ("extraction accuracy per data source (OCR in Docker)", accuracy),
     "run-all": ("process every invoice in data/invoices/", not_yet("Phase 7")),
     "eval": ("run the eval harness, write evals/report.md", not_yet("Phase 10")),
 }
@@ -81,10 +101,13 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         description="InvoiceOps tasks",
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog="\n".join(f"  {name:<8} {help_}" for name, (help_, _) in TASKS.items()),
+        epilog="\n".join(f"  {name:<9} {help_}" for name, (help_, _) in TASKS.items()),
     )
     parser.add_argument("command", choices=list(TASKS), metavar="command")
-    args = parser.parse_args()
+    args, extra = parser.parse_known_args()
+    if extra and args.command != "accuracy":
+        parser.error(f"unrecognized arguments: {' '.join(extra)}")
+    EXTRA.extend(extra)
     _, task = TASKS[args.command]
     return task()
 

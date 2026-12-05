@@ -19,3 +19,36 @@ AI accounts-payable exception agent (work in progress). See `PHASES.md` for the 
   JPEG compression; fixed seed, parameters recorded per image). OCR accuracy is reported
   separately for clean and degraded images. Treat the degraded numbers as an approximation of
   scan quality, not a measurement on real scans.
+
+## Extraction accuracy
+
+`uv run python tasks.py accuracy` runs every source through the real pipeline (inside the API
+image, which has Tesseract) with `qwen2.5:7b` on Ollama and no vision model. A `needs_review`
+counts as wrong. Invoice number, date and total are the three fields every source annotates.
+
+| Source | Docs | Read by | Mean OCR conf. | Extracted | Needs review | Invoice no. | Date | Total | Wrong total, unflagged |
+|---|---|---|---|---|---|---|---|---|---|
+| Synthetic PDFs (text layer) | 60 | text layer | - | 96.7% | 3.3% | 93.3% | 96.7% | 96.7% | 0 |
+| Company Documents (text PDFs) | 45 | text layer | - | 91.1% | 8.9% | 91.1% | 91.1% | 91.1% | 0 |
+| Kaggle invoice images, clean | 60 | OCR | 93 | 13.3% | 86.7% | 11.7% | 11.7% | 13.3% | 0 |
+| Kaggle invoice images, degraded | 30 | OCR | 89 | 6.7% | 93.3% | 6.7% | 0.0% | 6.7% | 0 |
+| FATURA (unseen layouts), clean | 60 | OCR | 80 | 23.3% | 76.7% | 25.0% | 22.0% | 13.7% | 0 |
+| FATURA (unseen layouts), degraded | 30 | OCR | 56 | 16.7% | 83.3% | 0.0% | 6.9% | 3.8% | 2 |
+| MIDD (text only, **no OCR**) | 60 | token text | - | 21.7% | 78.3% | 21.7% | 21.7% | 21.4% | 0 |
+
+How to read it:
+- **No real-world scans were available.** The "degraded" rows are synthetic images made worse
+  on purpose (`data/degrade.py`); they approximate scan quality, they do not measure it.
+- **Text PDFs work; scanned images mostly go to a human.** Tesseract reads the words well
+  (confidence 80-93 on clean images) but reads table columns one after another, so a 7B text
+  model pairs the wrong numbers. The grounding and arithmetic checks catch that and route the
+  invoice to `needs_review` instead of guessing. The planned fix is the vision fallback, which
+  is built and tested but not yet run here (no vision model installed).
+- **The column that matters most is the last one**: an invoice extracted with a wrong total and
+  no arithmetic flag. That happened on 2 of 345 documents, both degraded FATURA images; Phase 5's
+  PO and receipt match is the next line of defence, and a human approves every payment.
+- The synthetic prompt was tuned on the synthetic set, so its row is optimistic. Company
+  Documents, Kaggle, FATURA and MIDD were never used for tuning.
+- MIDD has no page images (its public record is tokenized text), so its row tests the extractor
+  on Indian GST invoices, not OCR.
+

@@ -10,9 +10,10 @@ from sqlalchemy.orm import Session, selectinload
 from app.config import get_settings
 from app.db import get_engine, make_session_factory
 from app.invoices import DuplicateFileError, ingest
-from app.llm import LLMClient, get_llm_client
+from app.llm import LLMClient, get_llm_client, get_vision_client
 from app.log import bind_contextvars, clear_contextvars, configure_logging, get_logger
 from app.models import Invoice
+from app.ocr import file_kind
 from app.schemas import InvoiceOut
 
 configure_logging(get_settings().log_level)
@@ -32,8 +33,13 @@ def get_llm() -> LLMClient:
     return get_llm_client()
 
 
+def get_vision_llm() -> LLMClient | None:
+    return get_vision_client()
+
+
 SessionDep = Annotated[Session, Depends(get_session)]
 LLMDep = Annotated[LLMClient, Depends(get_llm)]
+VisionDep = Annotated[LLMClient | None, Depends(get_vision_llm)]
 
 
 @app.middleware("http")
@@ -59,16 +65,26 @@ def health() -> dict[str, str]:
 
 
 @app.post("/invoices", response_model=InvoiceOut, status_code=201)
-def upload_invoice(file: UploadFile, session: SessionDep, llm: LLMDep) -> Invoice:
-    """Upload a PDF. Extraction runs now; the result is `extracted` or `needs_review`.
+def upload_invoice(
+    file: UploadFile, session: SessionDep, llm: LLMDep, vision_llm: VisionDep
+) -> Invoice:
+    """Upload a PDF or a scan (PNG/JPEG/TIFF). Extraction runs now; the result is `extracted`
+    or `needs_review`.
     The exact same file uploaded again is refused with 409 and the original invoice id."""
     data = file.file.read(MAX_UPLOAD_BYTES + 1)
     if len(data) > MAX_UPLOAD_BYTES:
         raise HTTPException(413, "file too large")
-    if not data.startswith(b"%PDF"):
-        raise HTTPException(415, "only PDF files are accepted")
+    if file_kind(data) is None:
+        raise HTTPException(415, "only PDF, PNG, JPEG or TIFF files are accepted")
     try:
-        return ingest(session, file.filename or "upload.pdf", data, llm)
+        return ingest(
+            session,
+            file.filename or "upload",
+            data,
+            llm,
+            vision_llm=vision_llm,
+            min_ocr_confidence=get_settings().ocr_min_confidence,
+        )
     except DuplicateFileError as exc:
         raise HTTPException(
             409, {"message": "this file was already received", "invoice_id": exc.invoice_id}

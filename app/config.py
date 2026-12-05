@@ -24,6 +24,12 @@ class Settings(BaseSettings):
     anthropic_api_key: SecretStr | None = None
     llm_timeout_seconds: float = 120.0
 
+    # Scans: below this mean OCR word confidence (0-100), read the page image with a vision model.
+    ocr_min_confidence: float = Field(default=60.0, ge=0.0, le=100.0)
+    # Ollama vision model for the scan fallback, e.g. qwen2.5vl:7b. Unset = no vision fallback.
+    # With LLM_PROVIDER=anthropic the main Claude model reads images itself.
+    vision_model_name: str | None = None
+
     # Mock ERP: the service's own fault injection, and where the app finds it.
     erp_base_url: str = "http://localhost:8001"
     erp_failure_rate: float = Field(default=0.0, ge=0.0, le=1.0)

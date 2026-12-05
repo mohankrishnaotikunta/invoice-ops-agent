@@ -47,6 +47,7 @@ infra/      Terraform (later, not part of the 5-day build)
 - `uv run python tasks.py up` start Postgres, API, mock ERP, UI via Docker Compose
 - `uv run python tasks.py seed` migrate and seed the database, generate synthetic invoices
 - `uv run python tasks.py download` fetch public dataset samples into `data/raw/` (Kaggle needs a token)
+- `uv run python tasks.py accuracy` extraction accuracy, one row per data source (runs in Docker for Tesseract)
 - `uv run python tasks.py run-all` process every invoice in `data/invoices/`
 - `uv run python tasks.py test` ruff + pytest
 - `uv run python tasks.py eval` run the eval harness, write `evals/report.md`

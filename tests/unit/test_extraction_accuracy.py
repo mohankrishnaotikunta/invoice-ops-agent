@@ -3,7 +3,7 @@
 from typing import Any
 
 from app.extract import InvoiceDraft
-from scripts.extraction_accuracy import FIELDS, field_matches
+from scripts.extraction_accuracy import FIELDS, field_matches, source_table
 
 EXPECTED: dict[str, Any] = {
     "vendor_name": "TIDEWATER DIAGNOSTICS",
@@ -42,7 +42,7 @@ def draft(**overrides: Any) -> InvoiceDraft:
             }
         ],
         "subtotal": 1584,
-        "tax": 0,
+        "taxes": [0],
         "total": 1584.0,
         "remit_to_bank_last4": "3164",
     }
@@ -78,3 +78,29 @@ def test_one_wrong_line_breaks_lines_exact_only() -> None:
     result = field_matches(draft(lines=lines), EXPECTED)
     assert result["lines_exact"] is False
     assert result["line_count"] is True and result["total"] is True
+
+
+def _row(status: str, total_right: bool | None, flagged: bool = False) -> dict[str, Any]:
+    return {
+        "source": "FATURA (unseen layouts), clean",
+        "status": status,
+        "method": "ocr",
+        "ocr_confidence": 80.0,
+        "common": {"invoice_number": True, "invoice_date": True, "total": total_right},
+        "arithmetic_errors": ["subtotal does not add up"] if flagged else [],
+    }
+
+
+def test_source_table_counts_only_unflagged_wrong_totals_as_silent() -> None:
+    rows = [
+        _row("extracted", True),
+        _row("extracted", False),  # silent: wrong and nothing stops it
+        _row("extracted", False, flagged=True),  # wrong but flagged for a human
+        _row("needs_review", None),
+    ]
+    table = source_table(rows, skipped={"MIDD (text only, NO OCR)": "no data"})
+    fatura = next(line for line in table if line.startswith("| FATURA"))
+    assert fatura.endswith("| 1 |")
+    assert "| 4 | ocr 4 | 80 | 75.0% | 25.0% |" in fatura
+    assert "33.3% (1/3)" in fatura  # needs_review has no total to score
+    assert any("skipped: no data" in line for line in table)

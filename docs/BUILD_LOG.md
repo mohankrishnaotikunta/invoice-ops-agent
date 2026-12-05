@@ -362,3 +362,104 @@ are optimistic. The unseen external datasets in Phase 4b are the honest test.
   A missed bank last-4 is null, and Phase 5 treats null as "can't verify", not "matches".
 - Layout B prints labels in one row and values in the next; the text layer loses that pairing.
   A layout-aware text mode is a possible later improvement.
+
+---
+
+## Phase 4b: Scanned invoices and OCR (2026-12-05)
+
+### What was built
+- `app/ocr.py`: reads any upload. PDF pages with a text layer are read directly; a page with
+  under 20 characters of text is treated as a scan, rendered at 300 dpi and run through
+  Tesseract (`image_to_data`, per-word confidence). PNG, JPEG and TIFF always go through OCR.
+  File type comes from the file's first bytes, never its name.
+- `extract_document` in `app/extract.py` picks the route: text layer -> text model; OCR with
+  mean confidence >= `OCR_MIN_CONFIDENCE` (60) -> text model, and if that fails the checks, the
+  vision model; low confidence -> vision model with the page image; still invalid ->
+  `needs_review`. With no vision model configured it reads the OCR text and records why.
+- `LLMClient.complete_json(..., images=...)` for Ollama vision models and Claude. The response
+  cache key includes a hash of each image.
+- Tesseract in the API Dockerfile. `uv run python tasks.py accuracy` runs the accuracy script
+  inside that image, so OCR works the same on any machine without a host install.
+- `scripts/external_sources.py`: one answer-key loader per public dataset, all reduced to the
+  three fields every source annotates (invoice number, date, total).
+- `scripts/extraction_accuracy.py`: one table row per source, clean and degraded scans as
+  separate rows, MIDD labelled "NO OCR", and a "wrong total, unflagged" column.
+- Upload endpoint accepts PDF, PNG, JPEG, TIFF (415 for anything else, by content).
+
+### Key design decisions
+- **OCR confidence decides who reads the page.** High-confidence OCR text can be checked
+  against the extraction (grounding); a blurry page's text can't be trusted, so a vision model
+  looks at the image instead.
+- **Vision results are marked `grounded: false`.** There is no trustworthy text to check the
+  numbers against, so the "same reading twice" rule (keep a consistent reading whose own math
+  is wrong) applies only to grounded readings. A vision reading must pass the arithmetic.
+- **Grounding got stricter, and that is why scans mostly go to review.** Besides amounts, the
+  invoice number and the bank last-4 must now be printed in the document. The model was
+  decorating all-digit invoice numbers ("strconv:34855339", "http://example.com/83155269").
+  The digits were right, but the string was not what was printed, and it would have broken
+  duplicate detection. Kaggle extraction fell from 23% to 13% with this check, and every
+  extracted Kaggle invoice number is now right. Fewer extractions that are trustworthy beat
+  more that are not.
+- **Values the model derives are dropped and recomputed in code, not trusted and not rejected.**
+  If an invoice prints only quantity and unit price, the model often fills in the line total
+  anyway. That number follows from two printed numbers, so we set it to null and `line_amount`
+  computes it. Same for an unprinted tax of 0. Company Documents went from 80% to 91% extracted.
+  Anything else unprinted still fails grounding.
+- **Bank last-4: keep the last 4 digits of a longer number**, never pad a shorter one. The model
+  often copied the tail of an IBAN ("94709").
+- **Real-world number formats:** grounding understands 1,284.50 / 1.284,50 / 12 973,88 /
+  1,02,896.00, and `taxes` is a list (CGST and SGST are separate printed amounts; the model was
+  adding them up, and the sum is not printed, so it failed grounding).
+- **Field order in the schema matters to a 7B model.** Moving `remit_to_bank_last4` up next to
+  the other header fields took it from 70% to 91.7% on the synthetic set (layout A 43% to 91%).
+  It had been the last field, after a run of nullable fields, and the model kept writing null.
+- **Plausibility check:** a total must be greater than 0. "0" is printed on most invoices, so a
+  zero total can pass grounding and arithmetic while being nonsense (it happened on FATURA).
+
+### Accuracy (qwen2.5:7b, no vision model, OCR threshold 60)
+
+| Source | Docs | Read by | Mean OCR conf. | Extracted | Needs review | Invoice no. | Date | Total | Wrong total, unflagged |
+|---|---|---|---|---|---|---|---|---|---|
+| Synthetic PDFs (text layer) | 60 | text layer | - | 96.7% | 3.3% | 93.3% | 96.7% | 96.7% | 0 |
+| Company Documents (text PDFs) | 45 | text layer | - | 91.1% | 8.9% | 91.1% | 91.1% | 91.1% | 0 |
+| Kaggle invoice images, clean | 60 | OCR | 93 | 13.3% | 86.7% | 11.7% | 11.7% | 13.3% | 0 |
+| Kaggle invoice images, degraded | 30 | OCR | 89 | 6.7% | 93.3% | 6.7% | 0.0% | 6.7% | 0 |
+| FATURA (unseen layouts), clean | 60 | OCR | 80 | 23.3% | 76.7% | 25.0% | 22.0% | 13.7% | 0 |
+| FATURA (unseen layouts), degraded | 30 | OCR | 56 | 16.7% | 83.3% | 0.0% | 6.9% | 3.8% | 2 |
+| MIDD (text only, NO OCR) | 60 | token text | - | 21.7% | 78.3% | 21.7% | 21.7% | 21.4% | 0 |
+
+Synthetic set, all fields: every field right 75.0% (Phase 4: 71.7%); bank last-4 91.7%;
+lines exact 83.3%; 58 extracted, 2 needs_review, 52/60 on the first attempt.
+
+**No real-world scans were available.** The degraded rows are the stand-in: synthetic images
+blurred, skewed, noised, downsampled and JPEG-compressed with a fixed seed. They approximate
+scan quality; they are not a measurement on real scans.
+
+What the table says: text PDFs extract well, including the unseen Company Documents layout.
+Images mostly go to a human. The OCR itself is decent (mean confidence 80-93 on clean images),
+but Tesseract reads a table column by column, so the text model pairs quantities, prices and
+totals wrongly. Grounding and arithmetic catch it, and the invoice goes to `needs_review`.
+Across 345 documents, 2 were extracted with a wrong total and no flag (degraded FATURA,
+`Template41_Instance25` read "10" as the total; `Template9_Instance194` read a line amount
+as the total). Both would still meet the Phase 5 PO match and a human approval before payment.
+
+### Done when
+- The accuracy report shows one row per data source: **PASS** (table above: synthetic,
+  Company Documents, Kaggle clean/degraded, FATURA clean/degraded, MIDD labelled NO OCR).
+- Full suite: 184 passed, 1 skipped. The skipped test runs real Tesseract; it passes inside the
+  API image and is required there with `REQUIRE_TESSERACT=1`.
+
+### Deferred / known issues
+- **The vision fallback has not run against a real model.** No Ollama vision model is installed
+  (the disk is 97% full and `qwen2.5vl:7b` is about 6 GB). The routing is unit-tested with a
+  scripted model. This is the main lever for the image rows above; it needs an install, or
+  `LLM_PROVIDER=anthropic` (paid, needs approval).
+- **CI must install `tesseract-ocr` and set `REQUIRE_TESSERACT=1`** (Phase 11 builds CI).
+- **Kaggle annotation inconsistency:** its `subtotal.total` is sometimes the net amount
+  (batch1-0167: annotated 86.56, printed total 95.22 = 86.56 + 8.66 tax). We score against the
+  annotation as given rather than editing the answer key, so the Kaggle rows slightly under-count.
+- **MIDD "text" is tokens joined in reading order**, not a layout. Its row measures the extractor
+  on Indian GST invoices; it says nothing about OCR.
+- Phase 5's duplicate check must still compare vendor + amount + date, not just the invoice
+  number (Phase 4 issue; grounding accepts a truncated number because it is printed).
+- A layout-aware OCR mode (or the vision model) is the fix for column-by-column table text.

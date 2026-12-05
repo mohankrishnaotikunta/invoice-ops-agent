@@ -1,6 +1,7 @@
 """Test doubles shared across test modules."""
 
 import json
+from collections.abc import Sequence
 from typing import Any
 
 from pydantic import BaseModel
@@ -19,10 +20,18 @@ class ScriptedLLM(LLMClient):
         self.replies = list(replies)
         self.prompts: list[str] = []
         self.systems: list[str | None] = []
+        self.images: list[list[bytes]] = []
 
-    def _call(self, prompt: str, schema: type[BaseModel], system: str | None) -> RawCompletion:
+    def _call(
+        self,
+        prompt: str,
+        schema: type[BaseModel],
+        system: str | None,
+        images: Sequence[bytes] = (),
+    ) -> RawCompletion:
         self.prompts.append(prompt)
         self.systems.append(system)
+        self.images.append(list(images))
         if not self.replies:
             raise LLMError("ScriptedLLM ran out of replies")
         reply = self.replies.pop(0)

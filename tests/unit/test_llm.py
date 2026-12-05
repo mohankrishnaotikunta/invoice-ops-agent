@@ -1,6 +1,7 @@
 """LLMClient tests. No real model is called: Ollama gets a fake HTTP transport,
 Anthropic gets a fake SDK client."""
 
+import base64
 import json
 from decimal import Decimal
 from pathlib import Path
@@ -9,7 +10,7 @@ from typing import Any
 
 import httpx
 import pytest
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from structlog.testing import capture_logs
 
 from app.config import Settings
@@ -22,6 +23,8 @@ from app.llm import (
     ReplayClient,
     estimate_cost,
     get_llm_client,
+    get_vision_client,
+    response_key,
 )
 
 
@@ -152,3 +155,45 @@ def test_recording_client_records_then_replays(tmp_path: Path) -> None:
     assert replay.complete_json("extract", Item).value == first.value
     with pytest.raises(LLMError, match="no recorded response"):
         replay.complete_json("a different prompt", Item)
+
+
+def test_ollama_sends_page_images_base64_encoded() -> None:
+    client, seen = ollama_with_reply('{"name": "gauze", "amount": "12.50"}')
+    client.complete_json("read the page", Item, images=[b"\x89PNG-page-1"])
+    user = seen[0]["messages"][-1]
+    assert user["content"] == "read the page"
+    assert user["images"] == [base64.b64encode(b"\x89PNG-page-1").decode()]
+
+
+def test_anthropic_sends_images_before_the_text() -> None:
+    messages = FakeMessages(fake_anthropic_response('{"name": "gloves", "amount": "3.10"}'))
+    client = AnthropicClient("claude-opus-5-5", client=SimpleNamespace(messages=messages))
+    client.complete_json("read the page", Item, images=[b"\x89PNG-page-1"])
+    content = messages.kwargs["messages"][0]["content"]
+    assert content[0]["type"] == "image"
+    assert content[0]["source"]["media_type"] == "image/png"
+    assert content[-1] == {"type": "text", "text": "read the page"}
+
+
+def test_response_key_covers_schema_and_images() -> None:
+    class ItemV2(BaseModel):  # same fields, different description = a different request
+        name: str = Field(description="what was bought")
+        amount: Decimal
+
+    ItemV2.__name__ = "Item"
+    base = response_key("m", "s", "p", Item)
+    assert response_key("m", "s", "p", ItemV2) != base
+    assert response_key("m", "s", "p", Item, images=[b"page"]) != base
+    assert response_key("m", "s", "p", Item, images=()) == base  # no images: key unchanged
+
+
+def test_vision_client_from_config() -> None:
+    assert get_vision_client(Settings(_env_file=None, llm_provider="ollama")) is None
+    vision = get_vision_client(
+        Settings(_env_file=None, llm_provider="ollama", vision_model_name="qwen2.5vl:7b")
+    )
+    assert isinstance(vision, OllamaClient) and vision.model == "qwen2.5vl:7b"
+    claude = get_vision_client(
+        Settings(_env_file=None, llm_provider="anthropic", anthropic_api_key="sk-test")
+    )
+    assert isinstance(claude, AnthropicClient)  # Claude reads images itself

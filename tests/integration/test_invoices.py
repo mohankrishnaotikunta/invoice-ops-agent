@@ -54,7 +54,7 @@ def reply(number: str = "INV-04242") -> dict:
             }
         ],
         "subtotal": 840.00,
-        "tax": 0.00,
+        "taxes": [0.00],
         "total": 840.00,
         "remit_to_bank_last4": "1234",
     }

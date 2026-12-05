@@ -6,11 +6,12 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.extract import ExtractionResult, extract_invoice, file_sha256, read_pdf_text
+from app.extract import ExtractionResult, extract_document, file_sha256, line_amount
 from app.invoice_numbers import normalize_invoice_number
 from app.llm import LLMClient
 from app.log import bound_contextvars, get_logger
 from app.models import Invoice, InvoiceLine, InvoiceStatus, PurchaseOrder, Vendor
+from app.ocr import read_document
 
 log = get_logger(__name__)
 
@@ -27,10 +28,12 @@ def _squash(name: str) -> str:
     return re.sub(r"\s+", " ", name).strip().lower()
 
 
-def match_vendor(session: Session, vendor_name: str) -> int | None:
+def match_vendor(session: Session, vendor_name: str | None) -> int | None:
     """Exact match on the name, ignoring case and spacing. No fuzzy matching: a near-miss
     vendor name stays unmatched and is caught by the checks, rather than paying the wrong
     vendor."""
+    if not vendor_name:
+        return None
     wanted = _squash(vendor_name)
     for vendor_id, name in session.execute(select(Vendor.id, Vendor.name)):
         if _squash(name) == wanted:
@@ -39,8 +42,9 @@ def match_vendor(session: Session, vendor_name: str) -> int | None:
 
 
 def receive_file(session: Session, file_name: str, data: bytes) -> Invoice:
-    """Store the file's text and hash. Commits, so the receipt is recorded even if extraction
-    later fails. Raises DuplicateFileError for an exact re-upload."""
+    """Record that the file arrived, by name and hash. Commits, so the receipt is recorded even
+    if reading or extraction later fails. Raises DuplicateFileError for an exact re-upload.
+    The duplicate check runs first, so a re-sent scan is refused before any slow OCR."""
     digest = file_sha256(data)
     existing = session.scalar(select(Invoice.id).where(Invoice.file_hash == digest))
     if existing is not None:
@@ -50,7 +54,6 @@ def receive_file(session: Session, file_name: str, data: bytes) -> Invoice:
         status=InvoiceStatus.RECEIVED,
         file_name=file_name,
         file_hash=digest,
-        raw_text=read_pdf_text(data),
     )
     session.add(invoice)
     try:
@@ -99,18 +102,29 @@ def apply_extraction(session: Session, invoice: Invoice, result: ExtractionResul
             description=line.description,
             quantity=line.quantity,
             unit_price=line.unit_price,
-            line_total=line.line_total,
+            # Unprinted line amount: quantity x unit price, computed here in code.
+            line_total=line_amount(line),
         )
         for i, line in enumerate(draft.lines, start=1)
     ]
 
 
-def ingest(session: Session, file_name: str, data: bytes, llm: LLMClient) -> Invoice:
-    """Receive, extract, store. Returns the invoice with status `extracted` or `needs_review`."""
+def ingest(
+    session: Session,
+    file_name: str,
+    data: bytes,
+    llm: LLMClient,
+    vision_llm: LLMClient | None = None,
+    min_ocr_confidence: float = 60.0,
+) -> Invoice:
+    """Receive, read (text layer or OCR), extract, store.
+    Returns the invoice with status `extracted` or `needs_review`."""
     invoice = receive_file(session, file_name, data)
     # Every log line while this invoice is processed carries its id, and only those lines.
     with bound_contextvars(invoice_id=invoice.id):
-        result = extract_invoice(invoice.raw_text or "", llm)
+        doc = read_document(data)
+        invoice.raw_text = doc.text
+        result = extract_document(doc, llm, vision_llm, min_ocr_confidence)
         apply_extraction(session, invoice, result)
         session.commit()
         log.info("invoice_extracted", status=invoice.status, meta=invoice.extraction_meta)

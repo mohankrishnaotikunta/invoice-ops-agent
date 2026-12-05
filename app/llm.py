@@ -7,15 +7,18 @@ never be forgotten:
   - validate the reply against the schema (invalid replies raise LLMOutputError, never pass through)
 
 Each provider subclass only implements `_call()`: send the prompt, return text + token counts.
+Prompts may carry page images (PNG bytes) for vision models: the scanned-invoice fallback.
 The LLM only ever returns data. It has no tools, so it cannot approve or pay anything.
 """
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import time
 from abc import ABC, abstractmethod
+from collections.abc import Sequence
 from dataclasses import dataclass
 from decimal import Decimal
 from pathlib import Path
@@ -102,10 +105,15 @@ class LLMClient(ABC):
         self.model = model
 
     def complete_json[T: BaseModel](
-        self, prompt: str, schema: type[T], system: str | None = None
+        self,
+        prompt: str,
+        schema: type[T],
+        system: str | None = None,
+        images: Sequence[bytes] = (),
     ) -> LLMResult[T]:
+        """`images`: PNG bytes shown to the model with the prompt (vision models only)."""
         start = time.perf_counter()
-        raw = self._call(prompt, schema, system)
+        raw = self._call(prompt, schema, system, images)
         latency_ms = int((time.perf_counter() - start) * 1000)
 
         usage = LLMUsage(
@@ -123,6 +131,7 @@ class LLMClient(ABC):
             provider=usage.provider,
             model=usage.model,
             schema=schema.__name__,
+            images=len(images),
             tokens_in=usage.input_tokens,
             tokens_out=usage.output_tokens,
             latency_ms=usage.latency_ms,
@@ -137,7 +146,13 @@ class LLMClient(ABC):
         return LLMResult(value=value, raw_text=raw.text, usage=usage)
 
     @abstractmethod
-    def _call(self, prompt: str, schema: type[BaseModel], system: str | None) -> RawCompletion:
+    def _call(
+        self,
+        prompt: str,
+        schema: type[BaseModel],
+        system: str | None,
+        images: Sequence[bytes] = (),
+    ) -> RawCompletion:
         """Send one request to the provider and return the raw text and token counts."""
 
 
@@ -156,11 +171,20 @@ class OllamaClient(LLMClient):
         super().__init__(model)
         self._http = httpx.Client(base_url=host, timeout=timeout_seconds, transport=transport)
 
-    def _call(self, prompt: str, schema: type[BaseModel], system: str | None) -> RawCompletion:
-        messages: list[dict[str, str]] = []
+    def _call(
+        self,
+        prompt: str,
+        schema: type[BaseModel],
+        system: str | None,
+        images: Sequence[bytes] = (),
+    ) -> RawCompletion:
+        messages: list[dict[str, Any]] = []
         if system:
             messages.append({"role": "system", "content": system})
-        messages.append({"role": "user", "content": prompt})
+        user: dict[str, Any] = {"role": "user", "content": prompt}
+        if images:
+            user["images"] = [base64.b64encode(image).decode("ascii") for image in images]
+        messages.append(user)
         body: dict[str, Any] = {
             "model": self.model,
             "messages": messages,
@@ -197,11 +221,29 @@ class AnthropicClient(LLMClient):
         # With no api_key the SDK falls back to ANTHROPIC_API_KEY or an `ant auth login` profile.
         self._client = client or anthropic.Anthropic(api_key=api_key, timeout=timeout_seconds)
 
-    def _call(self, prompt: str, schema: type[BaseModel], system: str | None) -> RawCompletion:
+    def _call(
+        self,
+        prompt: str,
+        schema: type[BaseModel],
+        system: str | None,
+        images: Sequence[bytes] = (),
+    ) -> RawCompletion:
+        content: list[dict[str, Any]] = [
+            {
+                "type": "image",
+                "source": {
+                    "type": "base64",
+                    "media_type": "image/png",
+                    "data": base64.b64encode(image).decode("ascii"),
+                },
+            }
+            for image in images
+        ]
+        content.append({"type": "text", "text": prompt})
         kwargs: dict[str, Any] = {
             "model": self.model,
             "max_tokens": 16000,
-            "messages": [{"role": "user", "content": prompt}],
+            "messages": [{"role": "user", "content": content}],
             "output_format": schema,
         }
         if system:
@@ -237,16 +279,41 @@ def get_llm_client(settings: Settings | None = None) -> LLMClient:
     )
 
 
+def get_vision_client(settings: Settings | None = None) -> LLMClient | None:
+    """The model that reads page images when OCR is too poor to trust, or None if there is none.
+
+    Claude reads images natively, so with the anthropic provider it is the main client. With
+    Ollama it is a separate local vision model, used only if VISION_MODEL_NAME is set."""
+    settings = settings or get_settings()
+    if settings.llm_provider == "anthropic":
+        return get_llm_client(settings)
+    if not settings.vision_model_name:
+        return None
+    return OllamaClient(
+        settings.vision_model_name,
+        settings.ollama_host,
+        timeout_seconds=settings.llm_timeout_seconds,
+    )
+
+
 # ---------------------------------------------------------------- record / replay
 
 
-def response_key(model: str, system: str | None, prompt: str, schema: type[BaseModel]) -> str:
-    """Identifies one LLM request. Change the prompt or the schema and the key changes: re-record.
+def response_key(
+    model: str,
+    system: str | None,
+    prompt: str,
+    schema: type[BaseModel],
+    images: Sequence[bytes] = (),
+) -> str:
+    """Identifies one LLM request. Change the prompt, schema or images and the key changes.
 
     The full JSON schema is part of the key (not just the class name), because field
     descriptions and required-ness are part of what the model is asked."""
     schema_json = json.dumps(schema.model_json_schema(), sort_keys=True)
-    payload = json.dumps([model, system or "", prompt, schema_json], ensure_ascii=False)
+    parts = [model, system or "", prompt, schema_json]
+    parts += [hashlib.sha256(image).hexdigest() for image in images]
+    payload = json.dumps(parts, ensure_ascii=False)
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
@@ -255,7 +322,7 @@ class RecordingClient(LLMClient):
 
     Record-or-replay: a request already in the file is answered from it without calling the
     model, so the file doubles as a response cache (start from an empty file to re-record).
-    A changed prompt is a new key, so a cache can never return a stale answer."""
+    A changed prompt, schema or image is a new key, so the cache never returns a stale answer."""
 
     def __init__(self, inner: LLMClient, path: Path) -> None:
         super().__init__(inner.model)
@@ -266,12 +333,18 @@ class RecordingClient(LLMClient):
             json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
         )
 
-    def _call(self, prompt: str, schema: type[BaseModel], system: str | None) -> RawCompletion:
-        key = response_key(self.model, system, prompt, schema)
+    def _call(
+        self,
+        prompt: str,
+        schema: type[BaseModel],
+        system: str | None,
+        images: Sequence[bytes] = (),
+    ) -> RawCompletion:
+        key = response_key(self.model, system, prompt, schema, images)
         if key in self.recorded:
             entry = self.recorded[key]
             return RawCompletion(entry["text"], entry["input_tokens"], entry["output_tokens"])
-        raw = self.inner._call(prompt, schema, system)
+        raw = self.inner._call(prompt, schema, system, images)
         self.recorded[key] = {
             "text": raw.text,
             "input_tokens": raw.input_tokens,
@@ -294,8 +367,14 @@ class ReplayClient(LLMClient):
         self.provider = provider
         self.recorded: dict[str, dict[str, Any]] = json.loads(path.read_text(encoding="utf-8"))
 
-    def _call(self, prompt: str, schema: type[BaseModel], system: str | None) -> RawCompletion:
-        entry = self.recorded.get(response_key(self.model, system, prompt, schema))
+    def _call(
+        self,
+        prompt: str,
+        schema: type[BaseModel],
+        system: str | None,
+        images: Sequence[bytes] = (),
+    ) -> RawCompletion:
+        entry = self.recorded.get(response_key(self.model, system, prompt, schema, images))
         if entry is None:
             raise LLMError("no recorded response for this request (prompt changed? re-record)")
         return RawCompletion(entry["text"], entry["input_tokens"], entry["output_tokens"])
