@@ -60,3 +60,33 @@ class FakeEmbedder:
             norm = sum(x * x for x in vector) ** 0.5 or 1.0
             vectors.append([x / norm for x in vector])
         return vectors
+
+
+class GoldenLLM(LLMClient):
+    """Answers every extraction request with the golden answer key of the invoice being read: the
+    one whose printed invoice number appears in the prompt. It lets the whole workflow run on the
+    60 synthetic invoices with a perfect reader, so the tests exercise checks and routing, not the
+    model's accuracy (the eval harness measures that)."""
+
+    provider = "ollama"
+
+    def __init__(self, records: Sequence[dict[str, Any]]) -> None:
+        super().__init__("golden-reader")
+        self.fields = {
+            r["expected_fields"]["invoice_number"]: r["expected_fields"] for r in records
+        }
+
+    def _call(
+        self,
+        prompt: str,
+        schema: type[BaseModel],
+        system: str | None,
+        images: Sequence[bytes] = (),
+    ) -> RawCompletion:
+        hits = [number for number in self.fields if number in prompt]
+        if not hits:
+            raise LLMError("GoldenLLM: no known invoice number in the prompt")
+        fields = dict(self.fields[max(hits, key=len)])
+        tax = fields.pop("tax", None)  # the answer key stores one tax; the schema wants a list
+        fields["taxes"] = [] if tax is None else [tax]
+        return RawCompletion(json.dumps(fields), 100, 50)

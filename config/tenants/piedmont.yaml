@@ -1,0 +1,16 @@
+# Piedmont Medical Supply: the first client. Its ERP is the mock ERP service (HTTP).
+tenant_id: piedmont
+name: Piedmont Medical Supply
+
+approval:
+  manager_threshold: 10000       # totals above this need a manager
+  two_approver_threshold: null   # one approver is enough at any amount
+
+checks:
+  price_tolerance_pct: 2         # a unit price may exceed the PO price by this many percent
+  total_tolerance: 0.01          # dollars the invoice's own arithmetic may be off
+  enabled: [po, quantities, prices, unlisted, totals, duplicate, bank]
+
+erp:
+  adapter: mock_api
+  base_url: null                 # null: use ERP_BASE_URL from the environment

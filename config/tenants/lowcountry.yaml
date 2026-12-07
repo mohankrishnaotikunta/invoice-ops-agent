@@ -1,0 +1,38 @@
+# Lowcountry Dental Group: the second client, onboarded with this file, one adapter and data.
+# Its ERP is a folder of CSV exports; `fields` maps our names to their column headings.
+tenant_id: lowcountry
+name: Lowcountry Dental Group
+
+approval:
+  manager_threshold: 10000
+  two_approver_threshold: 5000   # above $5,000 two different approvers must approve
+
+checks:
+  price_tolerance_pct: 3
+  total_tolerance: 0.01
+  enabled: [po, quantities, prices, unlisted, totals, duplicate, bank]
+
+erp:
+  adapter: csv
+  directory: data/lowcountry/erp
+  files:
+    purchase_orders: purchase_orders.csv
+    receipts: receipts.csv
+    vendors: vendors.csv
+    payments: payments_out.csv   # written by us: one row per payment, keyed by idempotency key
+  fields:
+    po_number: PO_NO
+    po_vendor_code: SUPPLIER
+    po_status: PO_STATUS
+    po_currency: CCY
+    po_sku: ITEM
+    po_description: ITEM_DESC
+    po_quantity: QTY_ORDERED
+    po_unit_price: UNIT_COST
+    receipt_po_number: PO_NO
+    receipt_sku: ITEM
+    receipt_quantity: QTY_RECEIVED
+    vendor_code: SUPPLIER
+    vendor_name: SUPPLIER_NAME
+    vendor_bank_last4: BANK_LAST4
+    vendor_phone: PHONE

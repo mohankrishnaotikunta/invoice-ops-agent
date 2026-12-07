@@ -83,6 +83,7 @@ TASKS: dict[str, tuple[str, Callable[[], int]]] = {
             ["uv", "run", "alembic", "upgrade", "head"],
             ["uv", "run", "python", "data/seed.py"],
             ["uv", "run", "python", "data/generate_invoices.py"],
+            ["uv", "run", "python", "data/seed_lowcountry.py"],
         ),
     ),
     "download": (
@@ -109,7 +110,10 @@ TASKS: dict[str, tuple[str, Callable[[], int]]] = {
         lambda: run(["uv", "run", "python", "scripts/judge_golden_charges.py"]),
     ),
     "accuracy": ("extraction accuracy per data source (OCR in Docker)", accuracy),
-    "run-all": ("process every invoice in data/invoices/", not_yet("Phase 7")),
+    "run-all": (
+        "process every invoice in data/invoices/ through the workflow (needs Ollama + mock ERP)",
+        lambda: run(["uv", "run", "python", "scripts/run_all.py"]),
+    ),
     "eval": ("run the eval harness, write evals/report.md", not_yet("Phase 10")),
 }
 

@@ -90,6 +90,16 @@ class PaymentStatus(StrEnum):
     FAILED = "failed"
 
 
+DEFAULT_TENANT = "piedmont"
+
+
+def _tenant() -> Mapped[str]:
+    """Which client owns the row. Every query for client data filters on it (app/tenants.py)."""
+    return mapped_column(
+        String(40), default=DEFAULT_TENANT, server_default=DEFAULT_TENANT, index=True
+    )
+
+
 def _check_in(column: str, enum: type[StrEnum], name: str) -> CheckConstraint:
     values = ", ".join(f"'{member.value}'" for member in enum)
     return CheckConstraint(f"{column} IN ({values})", name=name)
@@ -101,9 +111,11 @@ def _now() -> Mapped[datetime]:
 
 class Vendor(Base):
     __tablename__ = "vendors"
+    __table_args__ = (UniqueConstraint("tenant_id", "vendor_code", name="uq_vendors_tenant_code"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    vendor_code: Mapped[str] = mapped_column(String(20), unique=True)
+    tenant_id: Mapped[str] = _tenant()
+    vendor_code: Mapped[str] = mapped_column(String(20))
     name: Mapped[str] = mapped_column(String(200))
     tax_id: Mapped[str] = mapped_column(String(20))
     address: Mapped[str] = mapped_column(Text)
@@ -118,10 +130,14 @@ class Vendor(Base):
 
 class PurchaseOrder(Base):
     __tablename__ = "purchase_orders"
-    __table_args__ = (_check_in("status", POStatus, "ck_purchase_orders_status"),)
+    __table_args__ = (
+        _check_in("status", POStatus, "ck_purchase_orders_status"),
+        UniqueConstraint("tenant_id", "po_number", name="uq_purchase_orders_tenant_po"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    po_number: Mapped[str] = mapped_column(String(40), unique=True)
+    tenant_id: Mapped[str] = _tenant()
+    po_number: Mapped[str] = mapped_column(String(40))
     vendor_id: Mapped[int] = mapped_column(ForeignKey("vendors.id"), index=True)
     order_date: Mapped[date] = mapped_column(Date)
     status: Mapped[str] = mapped_column(String(20), default=POStatus.OPEN)
@@ -180,15 +196,17 @@ class Invoice(Base):
     __table_args__ = (
         _check_in("status", InvoiceStatus, "ck_invoices_status"),
         Index("ix_invoices_vendor_number", "vendor_id", "invoice_number_normalized"),
+        UniqueConstraint("tenant_id", "file_hash", name="uq_invoices_tenant_file_hash"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    tenant_id: Mapped[str] = _tenant()
     status: Mapped[str] = mapped_column(String(30), default=InvoiceStatus.RECEIVED)
 
     # The file as received. file_hash is UNIQUE so the exact same file can't be ingested twice;
     # it is NULL for historical invoices that predate this system.
     file_name: Mapped[str | None] = mapped_column(String(300))
-    file_hash: Mapped[str | None] = mapped_column(String(64), unique=True)
+    file_hash: Mapped[str | None] = mapped_column(String(64))
     raw_text: Mapped[str | None] = mapped_column(Text)
     extracted_json: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     # How extraction went: model, attempts, per-attempt errors, tokens, latency, est. cost.
@@ -206,6 +224,13 @@ class Invoice(Base):
     total: Mapped[Decimal | None] = mapped_column(MONEY)
     currency: Mapped[str] = mapped_column(String(3), default="USD")
     remit_to_bank_last4: Mapped[str | None] = mapped_column(String(4))
+
+    # Workflow output (Phase 7). `decision`: what the code decided and why (route, required role,
+    # required approvers, blocked reasons). `contract_findings`: the cited-clause judgements for
+    # freight/price exceptions. `thread_id`: the LangGraph thread holding this invoice's run.
+    decision: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    contract_findings: Mapped[list[dict[str, Any]] | None] = mapped_column(JSONB)
+    thread_id: Mapped[str | None] = mapped_column(String(80))
 
     created_at: Mapped[datetime] = _now()
     updated_at: Mapped[datetime] = mapped_column(
@@ -285,6 +310,7 @@ class Payment(Base):
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    tenant_id: Mapped[str] = _tenant()
     invoice_id: Mapped[int] = mapped_column(ForeignKey("invoices.id"), index=True)
     vendor_id: Mapped[int] = mapped_column(ForeignKey("vendors.id"))
     amount: Mapped[Decimal] = mapped_column(MONEY)
@@ -303,6 +329,7 @@ class ContractChunk(Base):
     __tablename__ = "contract_chunks"
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    tenant_id: Mapped[str] = _tenant()
     vendor_id: Mapped[int] = mapped_column(ForeignKey("vendors.id"), index=True)
     source: Mapped[str] = mapped_column(String(300))  # file the clause came from
     clause_ref: Mapped[str] = mapped_column(String(100))  # e.g. "4.2" or a section heading

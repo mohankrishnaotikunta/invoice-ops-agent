@@ -1,6 +1,7 @@
 """Receive an invoice file, extract it, and store the result."""
 
 import re
+from pathlib import Path
 
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
@@ -10,7 +11,14 @@ from app.extract import ExtractionResult, extract_document, file_sha256, line_am
 from app.invoice_numbers import normalize_invoice_number
 from app.llm import LLMClient
 from app.log import bound_contextvars, get_logger
-from app.models import Invoice, InvoiceLine, InvoiceStatus, PurchaseOrder, Vendor
+from app.models import (
+    DEFAULT_TENANT,
+    Invoice,
+    InvoiceLine,
+    InvoiceStatus,
+    PurchaseOrder,
+    Vendor,
+)
 from app.ocr import read_document
 
 log = get_logger(__name__)
@@ -28,29 +36,49 @@ def _squash(name: str) -> str:
     return re.sub(r"\s+", " ", name).strip().lower()
 
 
-def match_vendor(session: Session, vendor_name: str | None) -> int | None:
+def match_vendor(
+    session: Session, vendor_name: str | None, tenant_id: str = DEFAULT_TENANT
+) -> int | None:
     """Exact match on the name, ignoring case and spacing. No fuzzy matching: a near-miss
     vendor name stays unmatched and is caught by the checks, rather than paying the wrong
     vendor."""
     if not vendor_name:
         return None
     wanted = _squash(vendor_name)
-    for vendor_id, name in session.execute(select(Vendor.id, Vendor.name)):
+    for vendor_id, name in session.execute(
+        select(Vendor.id, Vendor.name).where(Vendor.tenant_id == tenant_id)
+    ):
         if _squash(name) == wanted:
             return vendor_id
     return None
 
 
-def receive_file(session: Session, file_name: str, data: bytes) -> Invoice:
+def stored_path(upload_dir: Path, file_hash: str) -> Path:
+    return upload_dir / f"{file_hash}.bin"
+
+
+def receive_file(
+    session: Session,
+    file_name: str,
+    data: bytes,
+    upload_dir: Path | None = None,
+    tenant_id: str = DEFAULT_TENANT,
+) -> Invoice:
     """Record that the file arrived, by name and hash. Commits, so the receipt is recorded even
     if reading or extraction later fails. Raises DuplicateFileError for an exact re-upload.
     The duplicate check runs first, so a re-sent scan is refused before any slow OCR."""
     digest = file_sha256(data)
-    existing = session.scalar(select(Invoice.id).where(Invoice.file_hash == digest))
+    existing = session.scalar(
+        select(Invoice.id).where(Invoice.file_hash == digest, Invoice.tenant_id == tenant_id)
+    )
     if existing is not None:
         raise DuplicateFileError(existing)
 
+    if upload_dir is not None:  # keep the bytes so the workflow can read the file later
+        upload_dir.mkdir(parents=True, exist_ok=True)
+        stored_path(upload_dir, digest).write_bytes(data)
     invoice = Invoice(
+        tenant_id=tenant_id,
         status=InvoiceStatus.RECEIVED,
         file_name=file_name,
         file_hash=digest,
@@ -60,7 +88,9 @@ def receive_file(session: Session, file_name: str, data: bytes) -> Invoice:
         session.commit()
     except IntegrityError:  # the same file uploaded twice at the same moment
         session.rollback()
-        winner = session.scalar(select(Invoice.id).where(Invoice.file_hash == digest))
+        winner = session.scalar(
+            select(Invoice.id).where(Invoice.file_hash == digest, Invoice.tenant_id == tenant_id)
+        )
         if winner is None:
             raise
         raise DuplicateFileError(winner) from None
@@ -77,14 +107,15 @@ def apply_extraction(session: Session, invoice: Invoice, result: ExtractionResul
     draft = result.invoice
     invoice.status = InvoiceStatus.EXTRACTED
     invoice.extracted_json = draft.model_dump(mode="json")
-    invoice.vendor_id = match_vendor(session, draft.vendor_name)
+    invoice.vendor_id = match_vendor(session, draft.vendor_name, invoice.tenant_id)
     invoice.invoice_number = draft.invoice_number
     invoice.invoice_number_normalized = normalize_invoice_number(draft.invoice_number)
     invoice.po_number = draft.po_number
     invoice.purchase_order_id = (
         session.scalar(
             select(PurchaseOrder.id).where(
-                func.upper(PurchaseOrder.po_number) == draft.po_number.strip().upper()
+                PurchaseOrder.tenant_id == invoice.tenant_id,
+                func.upper(PurchaseOrder.po_number) == draft.po_number.strip().upper(),
             )
         )
         if draft.po_number
@@ -109,18 +140,15 @@ def apply_extraction(session: Session, invoice: Invoice, result: ExtractionResul
     ]
 
 
-def ingest(
+def extract_received(
     session: Session,
-    file_name: str,
+    invoice: Invoice,
     data: bytes,
     llm: LLMClient,
     vision_llm: LLMClient | None = None,
     min_ocr_confidence: float = 60.0,
-) -> Invoice:
-    """Receive, read (text layer or OCR), extract, store.
-    Returns the invoice with status `extracted` or `needs_review`."""
-    invoice = receive_file(session, file_name, data)
-    # Every log line while this invoice is processed carries its id, and only those lines.
+) -> None:
+    """Read and extract a received invoice's file, and store the result (commits)."""
     with bound_contextvars(invoice_id=invoice.id):
         doc = read_document(data)
         invoice.raw_text = doc.text
@@ -128,4 +156,20 @@ def ingest(
         apply_extraction(session, invoice, result)
         session.commit()
         log.info("invoice_extracted", status=invoice.status, meta=invoice.extraction_meta)
+
+
+def ingest(
+    session: Session,
+    file_name: str,
+    data: bytes,
+    llm: LLMClient,
+    vision_llm: LLMClient | None = None,
+    min_ocr_confidence: float = 60.0,
+    upload_dir: Path | None = None,
+    tenant_id: str = DEFAULT_TENANT,
+) -> Invoice:
+    """Receive, read (text layer or OCR), extract, store.
+    Returns the invoice with status `extracted` or `needs_review`."""
+    invoice = receive_file(session, file_name, data, upload_dir, tenant_id)
+    extract_received(session, invoice, data, llm, vision_llm, min_ocr_confidence)
     return invoice

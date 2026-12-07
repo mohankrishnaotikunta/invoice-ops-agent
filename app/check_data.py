@@ -20,6 +20,7 @@ from app.checks import (
     run_checks,
 )
 from app.models import (
+    DEFAULT_TENANT,
     ExceptionRecord,
     GoodsReceipt,
     Invoice,
@@ -63,24 +64,35 @@ def invoice_facts(invoice: Invoice) -> InvoiceFacts:
     )
 
 
-def _counted(only_seeded: bool) -> list[ColumnElement[bool]]:
+def _counted(only_seeded: bool, tenant_id: str = DEFAULT_TENANT) -> list[ColumnElement[bool]]:
     """Conditions selecting the earlier invoices to compare against. `only_seeded` keeps just the
     history that came with the seed data (no file hash), so a check run for demonstration is not
     thrown off by invoices someone uploaded by hand."""
-    conditions = [Invoice.status.in_([s.value for s in COUNTED_STATUSES])]
+    conditions = [
+        Invoice.tenant_id == tenant_id,
+        Invoice.status.in_([s.value for s in COUNTED_STATUSES]),
+    ]
     if only_seeded:
         conditions.append(Invoice.file_hash.is_(None))
     return conditions
 
 
-def _billed_by_sku(
-    session: Session, po_id: int, exclude_invoice_id: int | None, only_seeded: bool
+def billed_by_sku(
+    session: Session,
+    po_number: str,
+    exclude_invoice_id: int | None = None,
+    only_seeded: bool = False,
+    tenant_id: str = DEFAULT_TENANT,
 ) -> dict[str, int]:
+    """Quantity per SKU already billed on this PO by earlier invoices of this tenant."""
     query = (
         select(InvoiceLineRow.sku, func.sum(InvoiceLineRow.quantity))
         .join(Invoice, Invoice.id == InvoiceLineRow.invoice_id)
-        .where(Invoice.purchase_order_id == po_id, InvoiceLineRow.sku.is_not(None))
-        .where(*_counted(only_seeded))
+        .where(
+            func.upper(Invoice.po_number) == po_number.strip().upper(),
+            InvoiceLineRow.sku.is_not(None),
+        )
+        .where(*_counted(only_seeded, tenant_id))
         .group_by(InvoiceLineRow.sku)
     )
     if exclude_invoice_id is not None:
@@ -93,13 +105,15 @@ def load_po_facts(
     po_number: str | None,
     exclude_invoice_id: int | None = None,
     only_seeded: bool = False,
+    tenant_id: str = DEFAULT_TENANT,
 ) -> POFacts | None:
     """The PO with received quantities per line, and what earlier invoices already billed."""
     if not po_number:
         return None
     po = session.scalar(
         select(PurchaseOrder).where(
-            func.upper(PurchaseOrder.po_number) == po_number.strip().upper()
+            PurchaseOrder.tenant_id == tenant_id,
+            func.upper(PurchaseOrder.po_number) == po_number.strip().upper(),
         )
     )
     if po is None:
@@ -111,7 +125,7 @@ def load_po_facts(
             .group_by(GoodsReceipt.po_line_id)
         ).all()
     )
-    billed = _billed_by_sku(session, po.id, exclude_invoice_id, only_seeded)
+    billed = billed_by_sku(session, po.po_number, exclude_invoice_id, only_seeded, tenant_id)
     lines = session.scalars(
         select(POLine).where(POLine.po_id == po.id).order_by(POLine.line_number)
     )
@@ -139,6 +153,7 @@ def load_prior_invoices(
     file_hash: str | None,
     exclude_invoice_id: int | None = None,
     only_seeded: bool = False,
+    tenant_id: str = DEFAULT_TENANT,
 ) -> list[PriorInvoice]:
     """Earlier invoices that could be the same one: this vendor's, plus any with the same file."""
     match = []
@@ -148,7 +163,7 @@ def load_prior_invoices(
         match.append(Invoice.file_hash == file_hash)
     if not match:
         return []
-    query = select(Invoice).where(*_counted(only_seeded))
+    query = select(Invoice).where(*_counted(only_seeded, tenant_id))
     query = query.where(match[0] if len(match) == 1 else match[0] | match[1])
     if exclude_invoice_id is not None:
         query = query.where(Invoice.id != exclude_invoice_id)
@@ -165,11 +180,13 @@ def load_prior_invoices(
     ]
 
 
-def vendor_bank_last4(session: Session, vendor_id: int | None) -> str | None:
+def vendor_bank_last4(
+    session: Session, vendor_id: int | None, tenant_id: str = DEFAULT_TENANT
+) -> str | None:
     if vendor_id is None:
         return None
     vendor = session.get(Vendor, vendor_id)
-    return vendor.bank_account_last4 if vendor else None
+    return vendor.bank_account_last4 if vendor and vendor.tenant_id == tenant_id else None
 
 
 def evaluate_facts(
@@ -178,14 +195,15 @@ def evaluate_facts(
     config: CheckConfig,
     exclude_invoice_id: int | None = None,
     only_seeded: bool = False,
+    tenant_id: str = DEFAULT_TENANT,
 ) -> ChecksReport:
     """Run every check on `facts`; the PO, receipts, vendor and history come from the database."""
     return run_checks(
         facts,
-        load_po_facts(session, facts.po_number, exclude_invoice_id, only_seeded),
-        vendor_bank_last4(session, facts.vendor_id),
+        load_po_facts(session, facts.po_number, exclude_invoice_id, only_seeded, tenant_id),
+        vendor_bank_last4(session, facts.vendor_id, tenant_id),
         load_prior_invoices(
-            session, facts.vendor_id, facts.file_hash, exclude_invoice_id, only_seeded
+            session, facts.vendor_id, facts.file_hash, exclude_invoice_id, only_seeded, tenant_id
         ),
         config,
     )
@@ -194,7 +212,13 @@ def evaluate_facts(
 def evaluate_invoice(session: Session, invoice: Invoice, config: CheckConfig) -> ChecksReport:
     """Run the checks on a stored invoice and replace its exception rows with the result.
     Re-running is safe: the previous rows are removed first, so exceptions never pile up."""
-    report = evaluate_facts(session, invoice_facts(invoice), config, exclude_invoice_id=invoice.id)
+    report = evaluate_facts(
+        session,
+        invoice_facts(invoice),
+        config,
+        exclude_invoice_id=invoice.id,
+        tenant_id=invoice.tenant_id,
+    )
     store_exceptions(session, invoice, report)
     return report
 

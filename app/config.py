@@ -48,6 +48,9 @@ class Settings(BaseSettings):
     # An invoice total strictly above this needs a manager's approval; at or below, a clerk's.
     manager_approval_threshold: Decimal = Field(default=Decimal("10000"), gt=0)
 
+    # Where received invoice files are kept so the workflow can read them (gitignored).
+    upload_dir: str = "data/uploads"
+
     log_level: str = "INFO"
 
 
