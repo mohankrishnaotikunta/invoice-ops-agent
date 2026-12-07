@@ -73,7 +73,7 @@ def run_tenant(tenant_id: str) -> tuple[int, int, int]:
         status = runner.process(invoice_id)
         with deps.session_factory() as session:
             invoice = session.scalar(select(Invoice).where(Invoice.id == invoice_id))
-            found = sorted({e.type for e in invoice.exceptions}) if invoice else []
+            found = sorted(e.type for e in invoice.exceptions) if invoice else []
         key_file = golden / f"{pdf.stem}.json"
         want_queue, want_types = None, None
         if key_file.exists():

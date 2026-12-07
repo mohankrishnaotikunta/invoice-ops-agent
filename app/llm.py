@@ -351,11 +351,15 @@ class RecordingClient(LLMClient):
             "output_tokens": raw.output_tokens,
         }
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(
+        # Write to a temp file then swap it in, so a failed write (e.g. disk full) can never
+        # leave an empty, unparseable cache behind.
+        tmp = self.path.with_suffix(self.path.suffix + ".tmp")
+        tmp.write_text(
             json.dumps(self.recorded, indent=1, sort_keys=True) + "\n",
             encoding="utf-8",
             newline="\n",
         )
+        tmp.replace(self.path)
         return raw
 
 
