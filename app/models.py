@@ -302,6 +302,27 @@ class Approval(Base):
     invoice: Mapped[Invoice] = relationship(back_populates="approvals")
 
 
+class Correction(Base):
+    """A reviewer's correction to an extracted field, kept as an audit trail.
+
+    It never edits the invoice or re-runs the checks: the figures the checks and the approval tier
+    used stay exactly as extracted, so a correction can never quietly change what gets paid."""
+
+    __tablename__ = "corrections"
+    __table_args__ = (_check_in("role", Role, "ck_corrections_role"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    tenant_id: Mapped[str] = _tenant()
+    invoice_id: Mapped[int] = mapped_column(ForeignKey("invoices.id"), index=True)
+    field: Mapped[str] = mapped_column(String(40))
+    old_value: Mapped[str | None] = mapped_column(Text)
+    new_value: Mapped[str] = mapped_column(Text)
+    reason: Mapped[str | None] = mapped_column(Text)
+    corrected_by: Mapped[str] = mapped_column(String(100))
+    role: Mapped[str] = mapped_column(String(20))
+    created_at: Mapped[datetime] = _now()
+
+
 class Payment(Base):
     __tablename__ = "payments"
     __table_args__ = (

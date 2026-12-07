@@ -25,6 +25,9 @@ services:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-invoiceops}:${POSTGRES_PASSWORD:-invoiceops}@db:5432/${POSTGRES_DB:-invoiceops}
       OLLAMA_HOST: ${DOCKER_OLLAMA_HOST:-http://host.docker.internal:11434}
       ERP_BASE_URL: http://mock_erp:8001
+    volumes:
+      # Lowcountry's ERP is a folder of CSV exports; payments are appended to its ledger there.
+      - ./data/lowcountry:/app/data/lowcountry
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
@@ -54,6 +57,22 @@ services:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  ui:
+    build: .
+    command: ["uv", "run", "--no-sync", "streamlit", "run", "ui/app.py", "--server.port", "8501", "--server.address", "0.0.0.0", "--server.headless", "true"]
+    environment:
+      API_URL: http://api:8000  # the UI talks only to the API, never to the database
+    ports:
+      - "8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health')"]
       interval: 5s
       timeout: 3s
       retries: 20

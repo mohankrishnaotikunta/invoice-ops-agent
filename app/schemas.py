@@ -87,3 +87,32 @@ class DecisionOut(BaseModel):
     approvals_needed: int
     payment: str | None = None
     note: str | None = None
+
+
+class CorrectionIn(BaseModel):
+    field: str
+    new_value: str
+    reason: str | None = None
+
+
+class CorrectionOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    invoice_id: int
+    field: str
+    old_value: str | None
+    new_value: str
+    reason: str | None
+    corrected_by: str
+    role: str
+    created_at: datetime
+
+
+class DashboardOut(BaseModel):
+    invoices: int
+    by_status: dict[str, int]
+    exception_types: dict[str, int]
+    avg_processing_seconds: float | None
+    cost_per_invoice_usd: Decimal | None
+    paid_total: Decimal

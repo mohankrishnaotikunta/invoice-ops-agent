@@ -2,7 +2,7 @@
 
     uv run python tasks.py <command>
 
-Commands: up, down, logs, test, lint, fmt, smoke, seed, download, contracts, retrieval,
+Commands: up, down, logs, test, lint, fmt, smoke, seed, download, contracts, retrieval, ui,
 checks, judge, accuracy, run-all, eval.
 Extra arguments after `accuracy` are passed to the script, e.g. `accuracy --limit 5`.
 Each command prints what it runs, and exits with the failing step's exit code.
@@ -113,6 +113,10 @@ TASKS: dict[str, tuple[str, Callable[[], int]]] = {
     "run-all": (
         "process every invoice in data/invoices/ through the workflow (needs Ollama + mock ERP)",
         lambda: run(["uv", "run", "python", "scripts/run_all.py"]),
+    ),
+    "ui": (
+        "run the Streamlit review UI locally on :8501 (the API must be up)",
+        lambda: run(["uv", "run", "streamlit", "run", "ui/app.py"]),
     ),
     "eval": ("run the eval harness, write evals/report.md", not_yet("Phase 10")),
 }
