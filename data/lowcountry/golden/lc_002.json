@@ -1,0 +1,39 @@
+{
+  "file": "lc_002.pdf",
+  "file_sha256": "7e696d4af2bbbfc1a3293cd2219665590f3df55d9f05bff3d8e8b60f6d67d58d",
+  "source": "synthetic",
+  "tenant": "lowcountry",
+  "layout": "B",
+  "vendor_code": "LC02",
+  "scenario": "clean",
+  "expected_outcome": "auto_approve",
+  "expected_exception_types": [],
+  "expected_fields": {
+    "vendor_name": "Harbor Orthodontic Supply",
+    "invoice_number": "INV-77310",
+    "invoice_date": "2026-11-20",
+    "po_number": "LC-PO-1002",
+    "lines": [
+      {
+        "sku": "ORT-BRK-20",
+        "description": "Orthodontic brackets, pack of 20",
+        "quantity": 120,
+        "unit_price": "36.50",
+        "line_total": "4380.00"
+      },
+      {
+        "sku": "ORT-WIR-10",
+        "description": "Archwire NiTi, pack of 10",
+        "quantity": 150,
+        "unit_price": "14.25",
+        "line_total": "2137.50"
+      }
+    ],
+    "subtotal": "6517.50",
+    "tax": "0.00",
+    "total": "6517.50",
+    "remit_to_bank_last4": "9026"
+  },
+  "normalized_number": "77310",
+  "notes": "clean, above $5,000: two approvers"
+}

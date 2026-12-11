@@ -1,0 +1,34 @@
+{
+  "file": "lc_008.pdf",
+  "file_sha256": "a36bc7af94595aa0f937fcf73609a77958605126841834b5c33d55e31ed604f2",
+  "source": "synthetic",
+  "tenant": "lowcountry",
+  "layout": "B",
+  "vendor_code": "LC02",
+  "scenario": "missing_po_number",
+  "expected_outcome": "exception",
+  "expected_exception_types": [
+    "missing_po"
+  ],
+  "expected_fields": {
+    "vendor_name": "Harbor Orthodontic Supply",
+    "invoice_number": "INV-77390",
+    "invoice_date": "2026-11-20",
+    "po_number": null,
+    "lines": [
+      {
+        "sku": "ORT-RET-1",
+        "description": "Retainer case, each",
+        "quantity": 700,
+        "unit_price": "2.10",
+        "line_total": "1470.00"
+      }
+    ],
+    "subtotal": "1470.00",
+    "tax": "0.00",
+    "total": "1470.00",
+    "remit_to_bank_last4": "9026"
+  },
+  "normalized_number": "77390",
+  "notes": "no PO printed"
+}

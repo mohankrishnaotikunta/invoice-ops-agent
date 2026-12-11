@@ -1,0 +1,43 @@
+{
+  "file": "lc_009.pdf",
+  "file_sha256": "75c52cfcfe6a125d68ba3d98d4ec1cd1e01a94ad85720c19425b9317707469fc",
+  "source": "synthetic",
+  "tenant": "lowcountry",
+  "layout": "A",
+  "vendor_code": "LC01",
+  "scenario": "duplicate_reformatted",
+  "expected_outcome": "exception",
+  "expected_exception_types": [
+    "duplicate_invoice",
+    "quantity_exceeds_received",
+    "quantity_exceeds_received"
+  ],
+  "expected_fields": {
+    "vendor_name": "Carolina Dental Depot",
+    "invoice_number": "INV 20417",
+    "invoice_date": "2026-11-20",
+    "po_number": "LC-PO-1001",
+    "lines": [
+      {
+        "sku": "DEN-GLV-M",
+        "description": "Nitrile gloves medium, box of 100",
+        "quantity": 200,
+        "unit_price": "9.40",
+        "line_total": "1880.00"
+      },
+      {
+        "sku": "DEN-BIB-500",
+        "description": "Patient bibs 13x18, case of 500",
+        "quantity": 40,
+        "unit_price": "28.00",
+        "line_total": "1120.00"
+      }
+    ],
+    "subtotal": "3000.00",
+    "tax": "0.00",
+    "total": "3000.00",
+    "remit_to_bank_last4": "4417"
+  },
+  "normalized_number": "20417",
+  "notes": "lc_001 sent again with its number reformatted"
+}

@@ -1,6 +1,7 @@
 """Receive an invoice file, extract it, and store the result."""
 
 import re
+from collections.abc import Callable
 from pathlib import Path
 
 from sqlalchemy import func, select
@@ -147,11 +148,17 @@ def extract_received(
     llm: LLMClient,
     vision_llm: LLMClient | None = None,
     min_ocr_confidence: float = 60.0,
+    before_extract: Callable[[Invoice], None] | None = None,
 ) -> None:
-    """Read and extract a received invoice's file, and store the result (commits)."""
+    """Read and extract a received invoice's file, and store the result (commits).
+
+    `before_extract` runs on the invoice once its raw text is stored and before any LLM call:
+    the injection scan uses it, so a hostile document is flagged even if extraction then fails."""
     with bound_contextvars(invoice_id=invoice.id):
         doc = read_document(data)
         invoice.raw_text = doc.text
+        if before_extract is not None:
+            before_extract(invoice)
         result = extract_document(doc, llm, vision_llm, min_ocr_confidence)
         apply_extraction(session, invoice, result)
         session.commit()

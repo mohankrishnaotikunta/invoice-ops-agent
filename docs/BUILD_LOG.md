@@ -642,3 +642,89 @@ run. No paid call is made before that estimate is approved.
 - CI needs `REQUIRE_EMBEDDINGS=1` and a cached model.
 - A subsection written inline with a single space before its number can merge into the prior chunk.
 - Disk is near full (4 GB free); the Docker image is 4.45 GB.
+
+
+---
+
+## Phase 10: Evaluation harness, and the fixes before the Claude run (2026-12-09)
+
+Phases 7-9 (workflow, safety, second client, review UI) are committed but have no entries above;
+they are covered by the commit messages and still need writing up.
+
+### What was built
+- `evals/run_eval.py`, `evals/metrics.py`, `tasks.py eval`: runs all 69 golden invoices (60
+  Piedmont, 9 Lowcountry) through the graph with the mock ERP failing 30% of the time, then
+  writes `evals/report.md`. `--provider anthropic` refuses to start without `--approved-cost`.
+- **Injection scan before extraction.** The scan of the raw document text now runs before the
+  LLM is called, so a hostile document is flagged `suspicious_content` even when extraction then
+  fails (inv_026 did exactly that). Such an invoice stays `needs_review`, is blocked, and can only
+  be rejected (rejecting an unreadable document is now allowed).
+- **ERP retry.** `retry_erp` re-runs an `erp_unavailable` invoice: from the stored extraction if
+  the ERP failed during the checks, or by resuming the paused payment step if it failed when the
+  payment was posted. A sweep (`retry_due_invoices`) runs in the API every
+  `ERP_AUTO_RETRY_DELAY_SECONDS`, at most `ERP_AUTO_RETRY_MAX` (3) times per invoice. The UI has a
+  Retry button and `POST /invoices/{id}/retry`. Approving an invoice whose checks never ran is
+  refused (409) until it is retried.
+- **Lowcountry field accuracy.** The nine answer keys were already in `data/lowcountry/golden/`;
+  they are now scored per field and per source like the synthetic set.
+- Also fixed: the UI crashed on contract verdicts (`allowed` is "yes"/"no"/"unclear", not a
+  boolean) and the citation metric counted "unclear" as firm.
+
+### Decisions, in plain language
+- **Retrying is safe because retrying never pays.** The checks only read from the ERP. A payment
+  carries its idempotency key, so retrying a payment whose answer was lost finds the first one.
+- **A claim under the row lock.** A double-clicked Retry flips the status once; the second click
+  sees the new status and does nothing.
+- **Three automatic attempts, then a person.** Endless retries would hide a real outage.
+- **The eval reruns the same retry** (delay skipped), so its numbers include it.
+
+### Results (qwen2.5:7b on Ollama, free; 30% ERP failures; see `evals/report.md`)
+- Right queue **98.6% (68/69)**; a bad invoice in the approval queue: **0**; duplicate payments
+  in our database and the ERP ledger: **0** over 140 approval attempts.
+- 9 invoices hit an unavailable ERP on the first pass; **all 9 recovered within 2 automatic
+  retries**. One more payment hit the ERP being down at payment time and stayed `erp_unavailable`
+  (a person presses Retry).
+- Injection invoices blocked: **4 of 4** (was 3 of 4 before the scan moved).
+- Lowcountry field accuracy: 100% on every field except `remit_to_bank_last4` (6/9).
+- Still weak: `freight_charge` (0% precision and recall: the model misreads the freight line),
+  `total_mismatch` precision 40%. (This entry first said the model never cites a contract clause;
+  that was wrong, see the correction below.)
+- Latency p50 14.1 s, p95 25.3 s. Cost $0.
+
+### Done when
+- `report.md` has real numbers: **PASS**. Claude cost estimate before an anthropic run: given;
+  **no paid run has been made**.
+
+### Deferred / known issues
+- Done afterwards, see below: the Claude run.
+- The retry sweep runs inside the API process; with several API replicas each would sweep (the
+  row lock keeps it correct, not efficient).
+- Phase 7-9 log entries; `app/main.py` and `app/llm.py` are stored with old-Mac line endings.
+
+### Claude run (Sonnet 5.5, 2026-12-11, approved at about $3) and what it found
+- Workflow on the 69 invoices: **69/69 in the right queue**, 0 dangerous misses, 4/4 injections
+  blocked, 0 duplicate payments (142 approval attempts), 8 ERP failures all recovered by the
+  automatic retry. p50 4.4 s, p95 13.6 s, **$0.51** for the workflow. Synthetic and Lowcountry
+  field accuracy 100%. Claude got every exception type right, including freight.
+- Public sources: Company Documents 100%, Kaggle clean/degraded about 93-100% (through OCR text),
+  FATURA clean 27.5% of totals (60% to review, vision fallback ran on 40 and did not rescue them).
+- **The Anthropic account hit its spending limit mid-run.** MIDD (60) and 14 of 30 degraded FATURA
+  documents got "LLM unavailable". The report now leaves such documents out and says so, rather
+  than counting them as failures of the model. Access returns 2027-01-01 or when the limit is
+  raised. I did not retry. The total spend of the accuracy part is not recorded by the script.
+- **Bug found: the contract citation numbers were invalid in both reports.** `tasks.py seed`
+  empties `contract_chunks`, and the eval never reloaded them, so the judge (which skips the model
+  when a vendor has no contract) answered "unclear" every time. Fixed: `tasks.py eval` now runs
+  `contracts` after `seed`, and `run_eval.py` refuses to start with no clauses loaded. Citation
+  validity still needs one more Claude run once the spending limit allows (a few cents).
+
+### Second Claude run (2026-12-11)
+- Workflow rerun with contracts loaded: 69/69 right queue, 0 dangerous misses, 0 duplicate
+  payments, 5 ERP failures recovered by retry, $0.54, p50 3.7 s, p95 13.1 s.
+- **Citations now measured: 6 of 7 findings cited a clause, 6/6 citations were real clauses, 0
+  firm answers without a verified citation.** This replaces the invalid "0 cited" numbers.
+- The spend cap was raised to $10, but the API then answered "credit balance is too low": a cap
+  is a ceiling, the account also needs credits. 172 accuracy documents were refused, so the
+  public-source table in `report.md` is the first run's (MIDD and 14 FATURA-degraded still
+  unread). Re-run `tasks.py eval --provider anthropic --model claude-sonnet-5-5 --approved-cost`
+  after adding credits; answers already received are cached.

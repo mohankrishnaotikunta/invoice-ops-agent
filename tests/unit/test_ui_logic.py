@@ -4,7 +4,7 @@ import httpx
 import pytest
 
 from ui.api import ApiClient, ApiError
-from ui.logic import approval_progress, queue_row, sort_queue, top_severity
+from ui.logic import approval_progress, queue_row, sort_queue, top_severity, verdict_label
 
 
 def inv(id_: int, status: str = "exception", *severities: str, **extra: object) -> dict:
@@ -104,3 +104,13 @@ def test_an_unreachable_api_is_a_readable_error_not_a_crash() -> None:
     with pytest.raises(ApiError) as caught:
         fake_api(handler).dashboard()
     assert caught.value.status_code == 0 and "cannot reach the API" in str(caught.value)
+
+
+def test_contract_verdicts_read_the_judges_yes_no_unclear() -> None:
+    assert [verdict_label(v) for v in ("yes", "no", "unclear", None, "maybe")] == [
+        "allowed",
+        "not allowed",
+        "unclear",
+        "unclear",
+        "unclear",
+    ]

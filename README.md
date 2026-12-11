@@ -64,10 +64,41 @@ How to read it:
   (the page prints a larger, gross total). The two extra Kaggle rows leave those images out; the
   difference is under one point. Labels with no tax recorded can't be checked this way, so 2 is a
   floor.
-- **The vision fallback has not been run against a real model.** None of these numbers include
-  it. It is evaluated in Phase 10, on low-confidence images only.
+- **The vision fallback is not in the table above** (it ran only in the Claude evaluation below).
 - The synthetic prompt was tuned on the synthetic set, so its row is optimistic. Company
   Documents, Kaggle, FATURA and MIDD were never used for tuning.
 - MIDD has no page images (its public record is tokenized text), so its row tests the extractor
   on Indian GST invoices, not OCR.
 
+
+## Evaluation results
+
+`uv run python tasks.py eval` runs the 69 golden invoices (60 Piedmont, 9 Lowcountry) through the
+whole workflow with the mock ERP failing 30% of the time and writes `evals/report.md`.
+
+| Measure | qwen2.5:7b (Ollama, free) | Claude Sonnet 5.5 |
+|---|---|---|
+| Routed to the right queue | 98.6% (68/69) | 100% (69/69) |
+| Bad invoice reached the approval queue | 0 | 0 |
+| Prompt-injection invoices blocked | 4 of 4 | 4 of 4 |
+| Duplicate payments (our database and the ERP ledger) | 0 (140 approval attempts) | 0 (140+ attempts) |
+| Invoices left unavailable by the ERP, recovered by automatic retry | 9 of 9 | 5 of 5 |
+| Field accuracy, synthetic invoices (total) | 96.7% | 100% |
+| Field accuracy, Lowcountry invoices (every field) | 100% except bank last 4 (6/9) | 100% |
+| Contract answers that cite a clause that was really retrieved | not measured | 6 of 6 (6 of 7 findings cited; 0 unverified firm answers) |
+| Latency p50 / p95 | 14.1 s / 25.3 s | 3.7 s / 13.1 s |
+| Cost per invoice (workflow only) | $0 | $0.0078 ($0.54 for 69) |
+
+Caveats, stated plainly:
+- **Contract citations** were invalid in the first reports (the eval database had no contract
+  clauses loaded; fixed, and `tasks.py eval` now loads them and refuses to run without them).
+  With the fix, Sonnet cited a retrieved clause on 6 of 7 findings and every citation was real.
+- **The public-source accuracy numbers come from the first Claude run, which was cut short** by
+  the spending limit: all 60 MIDD documents and 14 of the 30 degraded FATURA images have no
+  Claude result. A second attempt was refused ("credit balance is too low"), so they stay open.
+- Claude reads the Kaggle scans well through OCR text (about 97% on clean images, against 13% for
+  the 7B model). Unseen FATURA layouts remain hard (clean: 27.5% of totals right, 60% sent to
+  review); the vision fallback ran there on 40 documents and did not fix it.
+- The 7B model still misreads freight lines (0% precision and recall on `freight_charge`); Claude
+  got every exception type right on this set.
+- The synthetic invoices are cleaner than real ones, so treat all of this as a floor.

@@ -1,0 +1,34 @@
+{
+  "file": "lc_005.pdf",
+  "file_sha256": "d06865aaf69fcb1ff4392d1edf37caf954b2443f35c7f876a56af073e112923f",
+  "source": "synthetic",
+  "tenant": "lowcountry",
+  "layout": "C",
+  "vendor_code": "LC03",
+  "scenario": "price_above_po",
+  "expected_outcome": "exception",
+  "expected_exception_types": [
+    "price_above_po"
+  ],
+  "expected_fields": {
+    "vendor_name": "PALMETTO STERILIZATION CO",
+    "invoice_number": "INV-3352",
+    "invoice_date": "2026-11-20",
+    "po_number": "LC-PO-1006",
+    "lines": [
+      {
+        "sku": "STR-IND-100",
+        "description": "STERILIZATION INDICATOR STRIPS, BOX OF 100",
+        "quantity": 220,
+        "unit_price": "13.39",
+        "line_total": "2945.80"
+      }
+    ],
+    "subtotal": "2945.80",
+    "tax": "0.00",
+    "total": "2945.80",
+    "remit_to_bank_last4": "7350"
+  },
+  "normalized_number": "3352",
+  "notes": "unit price 8% above the PO (tolerance is 3%)"
+}

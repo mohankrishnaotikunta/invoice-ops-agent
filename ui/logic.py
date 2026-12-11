@@ -40,6 +40,11 @@ def queue_row(invoice: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def verdict_label(allowed: str | None) -> str:
+    """The contract judge's answer is 'yes', 'no' or 'unclear'; anything else reads as unclear."""
+    return {"yes": "allowed", "no": "not allowed"}.get(allowed or "", "unclear")
+
+
 def approval_progress(invoice: dict[str, Any]) -> str:
     """e.g. '1 of 2 approvals (manager needed, comment required)'."""
     decision = invoice.get("decision") or {}

@@ -123,3 +123,22 @@ def test_kaggle_gets_a_second_row_without_the_net_as_total_labels() -> None:
     # other sources never get an excluding row
     other = [{**_row("extracted", True), "file": "b.jpg"}]
     assert len(source_table(other, skipped={}, net_total_files={"b.jpg"})) == 3
+
+
+def test_the_lowcountry_golden_set_is_scored_like_the_synthetic_one() -> None:
+    from scripts.extraction_accuracy import (
+        LOWCOUNTRY,
+        LOWCOUNTRY_DIR,
+        SOURCE_KEYS,
+        synthetic_samples,
+    )
+
+    samples = list(
+        synthetic_samples(LOWCOUNTRY_DIR / "golden", LOWCOUNTRY_DIR / "invoices", "lc_*.json")
+    )
+    assert LOWCOUNTRY in SOURCE_KEYS.values() and len(samples) == 9
+    for sample, golden in samples:
+        assert sample.path is not None and sample.path.exists(), sample.name
+        # The answer key has every field the scorer reads.
+        assert set(golden["expected_fields"]) >= {"invoice_number", "lines", "total"}
+        assert not any(field_matches(None, golden["expected_fields"]).values())  # no extraction

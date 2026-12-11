@@ -4,11 +4,12 @@
 
 Commands: up, down, logs, test, lint, fmt, smoke, seed, download, contracts, retrieval, ui,
 checks, judge, accuracy, run-all, eval.
-Extra arguments after `accuracy` are passed to the script, e.g. `accuracy --limit 5`.
+Extra arguments after `accuracy` or `eval` are passed to the script, e.g. `accuracy --limit 5`.
 Each command prints what it runs, and exits with the failing step's exit code.
 """
 
 import argparse
+import os
 import subprocess
 import sys
 from collections.abc import Callable
@@ -55,6 +56,29 @@ def accuracy() -> int:
         ["docker", "compose", "run", "--rm", "--no-deps", "-T", *mounts, "api"]
         + ["uv", "run", "--no-sync", "python", "scripts/extraction_accuracy.py", *EXTRA],
     )
+
+
+def eval_task() -> int:
+    """Reseed, run the mock ERP with 30% injected failures, run the eval, then restore the ERP.
+    Extra arguments go to evals/run_eval.py, e.g. `eval --provider anthropic --approved-cost`."""
+    rate = "0.3"
+    for i, arg in enumerate(EXTRA):
+        if arg == "--erp-failure-rate" and i + 1 < len(EXTRA):
+            rate = EXTRA[i + 1]
+    seed_code = TASKS["seed"][1]()
+    if seed_code != 0:
+        return seed_code
+    contracts_code = TASKS["contracts"][1]()  # seed empties the contract clauses; load them again
+    if contracts_code != 0:
+        return contracts_code
+    up = ["docker", "compose", "up", "-d", "--wait", "--force-recreate", "mock_erp"]
+    print(f"$ ERP_FAILURE_RATE={rate} " + " ".join(up), flush=True)
+    code = subprocess.call(up, env={**os.environ, "ERP_FAILURE_RATE": rate})
+    if code == 0:
+        code = run(["uv", "run", "python", "evals/run_eval.py", *EXTRA])
+    print("$ restoring the mock ERP to 0% failures", flush=True)
+    subprocess.call(up, env={**os.environ, "ERP_FAILURE_RATE": "0.0"})
+    return code
 
 
 TASKS: dict[str, tuple[str, Callable[[], int]]] = {
@@ -118,7 +142,7 @@ TASKS: dict[str, tuple[str, Callable[[], int]]] = {
         "run the Streamlit review UI locally on :8501 (the API must be up)",
         lambda: run(["uv", "run", "streamlit", "run", "ui/app.py"]),
     ),
-    "eval": ("run the eval harness, write evals/report.md", not_yet("Phase 10")),
+    "eval": ("reseed, run the eval harness with ERP failures, write evals/report.md", eval_task),
 }
 
 
@@ -130,7 +154,7 @@ def main() -> int:
     )
     parser.add_argument("command", choices=list(TASKS), metavar="command")
     args, extra = parser.parse_known_args()
-    if extra and args.command != "accuracy":
+    if extra and args.command not in ("accuracy", "eval"):
         parser.error(f"unrecognized arguments: {' '.join(extra)}")
     EXTRA.extend(extra)
     _, task = TASKS[args.command]

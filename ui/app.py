@@ -13,7 +13,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # so `ui.*` import
 
 from ui.api import ApiClient, ApiError
 from ui.common import client_from_sidebar
-from ui.logic import OPEN_STATUSES, approval_progress, queue_row, sort_queue, top_severity
+from ui.logic import (
+    OPEN_STATUSES,
+    approval_progress,
+    queue_row,
+    sort_queue,
+    top_severity,
+    verdict_label,
+)
 
 FIELDS = ("invoice_number", "po_number", "invoice_date", "subtotal", "tax", "total")
 ICON = {"critical": "🔴", "warning": "🟠", "info": "🔵", "none": "🟢"}
@@ -42,7 +49,7 @@ def show_exceptions(invoice: dict[str, Any]) -> None:
 
 def show_contract_findings(invoice: dict[str, Any]) -> None:
     for f in invoice.get("contract_findings") or []:
-        verdict = {True: "allowed", False: "not allowed", None: "unclear"}[f["allowed"]]
+        verdict = verdict_label(f["allowed"])
         cited = f["clause_ref"] if f["citation_verified"] else "no verified clause"
         st.markdown(f"**{f['exception_type']}**: contract says *{verdict}* (clause {cited})")
         st.write(f["explanation"])
@@ -90,6 +97,25 @@ def act(invoice: dict[str, Any]) -> None:
         verb = "approve"
     if reject_col.button("Reject", disabled=not deciding):
         verb = "reject"
+    if invoice["status"] == "erp_unavailable":
+        used = (invoice.get("decision") or {}).get("retry_attempts", 0)
+        st.warning(
+            "The ERP could not be reached for this invoice. It is retried automatically "
+            f"({used} automatic retries used so far); you can also retry now."
+        )
+        if st.button("Retry", key=f"retry-{invoice['id']}"):
+            try:
+                result = api.retry(invoice["id"])
+            except ApiError as exc:
+                st.error(f"{exc.status_code}: {exc}")
+            else:
+                st.session_state["flash"] = (
+                    f"Invoice #{result['invoice_id']} retried: it is now {result['status']}."
+                    if result["retried"]
+                    else f"Invoice #{result['invoice_id']} was not waiting on the ERP "
+                    f"(status {result['status']})."
+                )
+                st.rerun()
     if blocked:
         st.error("This invoice is blocked and cannot be approved by anyone. Reject it.")
         if reject_col.button("Reject blocked invoice", key="reject-blocked"):

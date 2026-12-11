@@ -52,8 +52,10 @@ ROOT = Path(__file__).resolve().parents[1]
 GOLDEN_DIR = ROOT / "data" / "golden"
 INVOICE_DIR = ROOT / "data" / "invoices"
 CACHE_DIR = ROOT / "data" / "cache"
+LOWCOUNTRY_DIR = ROOT / "data" / "lowcountry"
 
 SYNTHETIC = "Synthetic PDFs (text layer)"
+LOWCOUNTRY = "Lowcountry PDFs (second client)"
 FIELDS = [
     "vendor_name",
     "invoice_number",
@@ -69,6 +71,7 @@ FIELDS = [
 COMMON_FIELDS = ["invoice_number", "invoice_date", "total"]
 SOURCE_KEYS = {
     "synthetic": SYNTHETIC,
+    "lowcountry": LOWCOUNTRY,
     "company": "Company Documents (text PDFs)",
     "kaggle": "Kaggle invoice images, clean",
     "kaggle-degraded": "Kaggle invoice images, degraded",
@@ -138,8 +141,10 @@ def common_matches(got: InvoiceDraft | None, expected: Expected) -> dict[str, bo
 # ---------------------------------------------------------------- running
 
 
-def synthetic_samples() -> Iterator[tuple[Sample, dict[str, Any]]]:
-    for path in sorted(GOLDEN_DIR.glob("inv_*.json")):
+def synthetic_samples(
+    golden_dir: Path = GOLDEN_DIR, invoice_dir: Path = INVOICE_DIR, pattern: str = "inv_*.json"
+) -> Iterator[tuple[Sample, dict[str, Any]]]:
+    for path in sorted(golden_dir.glob(pattern)):
         golden = json.loads(path.read_text(encoding="utf-8"))
         fields = golden["expected_fields"]
         expected = Expected(
@@ -147,7 +152,7 @@ def synthetic_samples() -> Iterator[tuple[Sample, dict[str, Any]]]:
             date.fromisoformat(fields["invoice_date"]),
             Decimal(fields["total"]),
         )
-        yield Sample(golden["file"], expected, path=INVOICE_DIR / golden["file"]), golden
+        yield Sample(golden["file"], expected, path=invoice_dir / golden["file"]), golden
 
 
 def load(sample: Sample) -> DocumentText:
@@ -197,8 +202,15 @@ def evaluate(
     for key in keys:
         source = SOURCE_KEYS[key]
         print(f"\n{source}")
-        if key == "synthetic":
-            for sample, golden in list(synthetic_samples())[:limit]:
+        if key in ("synthetic", "lowcountry"):
+            found = (
+                synthetic_samples()
+                if key == "synthetic"
+                else synthetic_samples(
+                    LOWCOUNTRY_DIR / "golden", LOWCOUNTRY_DIR / "invoices", "lc_*.json"
+                )
+            )
+            for sample, golden in list(found)[:limit]:
                 result, common = run_one(sample, llm, vision, min_confidence)
                 matches = field_matches(result.invoice, golden["expected_fields"])
                 rows.append(
@@ -245,12 +257,12 @@ def pct(n: int, d: int) -> str:
     return f"{100 * n / d:5.1f}%" if d else "  n/a"
 
 
-def synthetic_report(rows: list[dict[str, Any]], model: str) -> None:
-    rows = [r for r in rows if r["source"] == SYNTHETIC]
+def synthetic_report(rows: list[dict[str, Any]], model: str, source: str = SYNTHETIC) -> None:
+    rows = [r for r in rows if r["source"] == source]
     if not rows:
         return
     n = len(rows)
-    print(f"\nPer-field accuracy: synthetic PDFs, model {model}, {n} invoices")
+    print(f"\nPer-field accuracy: {source}, model {model}, {n} invoices")
     statuses = Counter(r["status"] for r in rows)
     print(
         f"  status: {dict(statuses)}   first-attempt: "
@@ -349,6 +361,9 @@ def main() -> int:
     )
     parser.add_argument("--limit", type=int, default=None, help="documents per source")
     parser.add_argument("--no-cache", action="store_true")
+    parser.add_argument(
+        "--allow-paid", action="store_true", help="allow LLM_PROVIDER=anthropic (run_eval sets it)"
+    )
     parser.add_argument("--json", type=Path, help="also write per-document results here")
     parser.add_argument("--markdown", type=Path, help="also write the per-source table here")
     args = parser.parse_args()
@@ -359,8 +374,8 @@ def main() -> int:
 
     settings = get_settings()
     configure_logging("WARNING")
-    if settings.llm_provider == "anthropic":
-        print("This script defaults to the free local model. Run evals with Claude in Phase 10.")
+    if settings.llm_provider == "anthropic" and not args.allow_paid:
+        print("This script defaults to the free local model. Paid runs go through run_eval.py.")
         return 2
     llm: LLMClient = get_llm_client(settings)
     vision = get_vision_client(settings)
@@ -373,6 +388,7 @@ def main() -> int:
 
     rows, skipped = evaluate(keys, llm, vision, settings.ocr_min_confidence, args.limit)
     synthetic_report(rows, settings.model_name)
+    synthetic_report(rows, settings.model_name, LOWCOUNTRY)
     vision_note = vision.model if vision is not None else "none configured (VISION_MODEL_NAME)"
     print(
         f"\nAccuracy by source: model {settings.model_name}, vision fallback {vision_note}, "

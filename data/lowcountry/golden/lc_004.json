@@ -1,0 +1,39 @@
+{
+  "file": "lc_004.pdf",
+  "file_sha256": "9e53f739310e7501768d299106afbe0ef61c163035c3d9d70c78393522d50ccc",
+  "source": "synthetic",
+  "tenant": "lowcountry",
+  "layout": "A",
+  "vendor_code": "LC01",
+  "scenario": "clean",
+  "expected_outcome": "auto_approve",
+  "expected_exception_types": [],
+  "expected_fields": {
+    "vendor_name": "Carolina Dental Depot",
+    "invoice_number": "INV-20440",
+    "invoice_date": "2026-11-20",
+    "po_number": "LC-PO-1004",
+    "lines": [
+      {
+        "sku": "DEN-AMG-50",
+        "description": "Amalgam capsules, box of 50",
+        "quantity": 400,
+        "unit_price": "21.60",
+        "line_total": "8640.00"
+      },
+      {
+        "sku": "DEN-ETC-1",
+        "description": "Etchant gel 5 mL, each",
+        "quantity": 500,
+        "unit_price": "6.40",
+        "line_total": "3200.00"
+      }
+    ],
+    "subtotal": "11840.00",
+    "tax": "0.00",
+    "total": "11840.00",
+    "remit_to_bank_last4": "4417"
+  },
+  "normalized_number": "20440",
+  "notes": "clean, above $10,000: manager and two approvers"
+}

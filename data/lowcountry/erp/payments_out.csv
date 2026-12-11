@@ -1,0 +1,9 @@
+idempotency_key,payment_ref,invoice_id,vendor_id,amount,currency
+invoice-66,LC-PAY-000001,66,11,3000.00,USD
+invoice-67,LC-PAY-000002,67,12,6517.50,USD
+invoice-68,LC-PAY-000003,68,13,3540.00,USD
+invoice-69,LC-PAY-000004,69,11,11840.00,USD
+invoice-70,LC-PAY-000005,70,13,2945.80,USD
+invoice-71,LC-PAY-000006,71,12,4290.00,USD
+invoice-72,LC-PAY-000007,72,11,4230.00,USD
+invoice-73,LC-PAY-000008,73,12,1470.00,USD

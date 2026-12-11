@@ -1,0 +1,34 @@
+{
+  "file": "lc_006.pdf",
+  "file_sha256": "a9ff6411db330b146099a7b907b7a05e274b5637200ba0f65cf99994cf7cebf6",
+  "source": "synthetic",
+  "tenant": "lowcountry",
+  "layout": "B",
+  "vendor_code": "LC02",
+  "scenario": "short_shipment",
+  "expected_outcome": "exception",
+  "expected_exception_types": [
+    "quantity_exceeds_received"
+  ],
+  "expected_fields": {
+    "vendor_name": "Harbor Orthodontic Supply",
+    "invoice_number": "INV-77355",
+    "invoice_date": "2026-11-20",
+    "po_number": "LC-PO-1005",
+    "lines": [
+      {
+        "sku": "ORT-ELA-100",
+        "description": "Elastic ligatures, bag of 100",
+        "quantity": 600,
+        "unit_price": "7.15",
+        "line_total": "4290.00"
+      }
+    ],
+    "subtotal": "4290.00",
+    "tax": "0.00",
+    "total": "4290.00",
+    "remit_to_bank_last4": "9026"
+  },
+  "normalized_number": "77355",
+  "notes": "billed 600, only 250 received"
+}

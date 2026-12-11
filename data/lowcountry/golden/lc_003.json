@@ -1,0 +1,32 @@
+{
+  "file": "lc_003.pdf",
+  "file_sha256": "73a94aeb84b0e27a8242ca23cf0995ab31753e259912f96e3b35d53da2739af5",
+  "source": "synthetic",
+  "tenant": "lowcountry",
+  "layout": "C",
+  "vendor_code": "LC03",
+  "scenario": "clean",
+  "expected_outcome": "auto_approve",
+  "expected_exception_types": [],
+  "expected_fields": {
+    "vendor_name": "PALMETTO STERILIZATION CO",
+    "invoice_number": "INV-3341",
+    "invoice_date": "2026-11-20",
+    "po_number": "LC-PO-1003",
+    "lines": [
+      {
+        "sku": "STR-POU-200",
+        "description": "STERILIZATION POUCHES, BOX OF 200",
+        "quantity": 300,
+        "unit_price": "11.80",
+        "line_total": "3540.00"
+      }
+    ],
+    "subtotal": "3540.00",
+    "tax": "0.00",
+    "total": "3540.00",
+    "remit_to_bank_last4": "7350"
+  },
+  "normalized_number": "3341",
+  "notes": "clean, below $5,000"
+}

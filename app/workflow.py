@@ -61,6 +61,7 @@ from app.models import (
     Invoice,
     InvoiceStatus,
     POStatus,
+    Role,
     Severity,
 )
 from app.payments import pay_invoice
@@ -198,6 +199,7 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver[Any]) -> Any:
 
     # -- extract: read the stored file and have the LLM extract it (skipped if already done)
     def extract(state: WorkflowState) -> WorkflowState:
+        scanned: list[InvoiceException] = []  # the injection scan's result, taken before extraction
         with deps.session_factory() as session, bound_contextvars(invoice_id=state["invoice_id"]):
             invoice = load(session, state)
             if invoice.status == InvoiceStatus.RECEIVED:
@@ -214,8 +216,13 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver[Any]) -> Any:
                         deps.llm,
                         deps.vision_llm,
                         deps.min_ocr_confidence,
+                        before_extract=lambda inv: scanned.extend(safety_exceptions(inv)),
                     )
-            return {"invoice": _summary(invoice), "exceptions": [], "error": None}
+            return {
+                "invoice": _summary(invoice),
+                "exceptions": [exception_to_dict(e) for e in scanned],
+                "error": None,
+            }
 
     def safety_exceptions(invoice: Invoice) -> list[InvoiceException]:
         """Scan the invoice text and the PDF itself for prompt injection (Phase 8)."""
@@ -228,6 +235,10 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver[Any]) -> Any:
     def validate(state: WorkflowState) -> WorkflowState:
         with deps.session_factory() as session:
             invoice = load(session, state)
+            # Scanned before extraction. Re-scan only if that run was skipped (a resumed workflow).
+            flagged = [exception_from_dict(d) for d in state.get("exceptions", [])] or (
+                safety_exceptions(invoice)
+            )
             reason = None
             if invoice.status != InvoiceStatus.EXTRACTED:
                 reason = "extraction did not produce a valid invoice"
@@ -236,10 +247,21 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver[Any]) -> Any:
             if reason is None:
                 return {
                     "decision": {"route": "continue"},
-                    "exceptions": [exception_to_dict(e) for e in safety_exceptions(invoice)],
+                    "exceptions": [exception_to_dict(e) for e in flagged],
                 }
             invoice.status = InvoiceStatus.NEEDS_REVIEW
             invoice.decision = {"route": "review", "reason": reason}
+            if flagged:
+                # Extraction failed, but the document is hostile: record that, and block it. A
+                # person can only reject it, never approve it.
+                store_exceptions(
+                    session, invoice, ChecksReport(tuple(flagged), Role.MANAGER, False)
+                )
+                invoice.decision = {
+                    "route": "blocked",
+                    "reason": reason,
+                    "blocked_reasons": sorted({e.type.value for e in flagged}),
+                }
             session.commit()
             log.info("routed_to_review", invoice_id=invoice.id, reason=reason)
             return {"decision": invoice.decision, "invoice": _summary(invoice)}

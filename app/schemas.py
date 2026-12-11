@@ -89,6 +89,13 @@ class DecisionOut(BaseModel):
     note: str | None = None
 
 
+class RetryOut(BaseModel):
+    invoice_id: int
+    status: str
+    retried: bool  # False when the invoice was not waiting on the ERP
+    attempts: int  # automatic retries used so far
+
+
 class CorrectionIn(BaseModel):
     field: str
     new_value: str

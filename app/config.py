@@ -36,6 +36,11 @@ class Settings(BaseSettings):
     erp_failure_rate: float = Field(default=0.0, ge=0.0, le=1.0)
     erp_failure_seed: int | None = None  # set for a reproducible sequence of faults
     erp_slow_seconds: float = 5.0
+    # Invoices the ERP could not serve are retried automatically: this long after the last
+    # attempt, at most this many times. A person can always press Retry in the review UI.
+    erp_auto_retry_delay_seconds: float = Field(default=120.0, ge=0.0)
+    erp_auto_retry_max: int = Field(default=3, ge=0)
+    erp_auto_retry_enabled: bool = True
 
     # Contract clause embeddings (app/contracts.py): 384 dimensions, matches contract_chunks.
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"

@@ -2,6 +2,8 @@
 
 import uuid
 from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from decimal import Decimal
 from pathlib import Path
 from typing import Any, Literal
 
@@ -167,18 +169,34 @@ def record_decision(
             if decision == "rejected":
                 return _result(session, invoice, deps)
             raise DecisionError(409, "this invoice was rejected")
-        if invoice.status not in (
-            InvoiceStatus.AWAITING_APPROVAL,
-            InvoiceStatus.EXCEPTION,
-            InvoiceStatus.APPROVED,
-            InvoiceStatus.ERP_UNAVAILABLE,
-        ) or (invoice.status == InvoiceStatus.ERP_UNAVAILABLE and not invoice.thread_id):
+        # A document that could not be extracted can be rejected (never approved or paid).
+        reject_unreadable = invoice.status == InvoiceStatus.NEEDS_REVIEW and decision == "rejected"
+        if not reject_unreadable and (
+            invoice.status
+            not in (
+                InvoiceStatus.AWAITING_APPROVAL,
+                InvoiceStatus.EXCEPTION,
+                InvoiceStatus.APPROVED,
+                InvoiceStatus.ERP_UNAVAILABLE,
+            )
+            or (invoice.status == InvoiceStatus.ERP_UNAVAILABLE and not invoice.thread_id)
+        ):
             raise DecisionError(409, f"an invoice with status '{invoice.status}' cannot be decided")
-        if invoice.total is None:
+        if (
+            decision == "approved"
+            and invoice.status == InvoiceStatus.ERP_UNAVAILABLE
+            and (invoice.decision or {}).get("route") == "erp_unavailable"
+        ):
+            raise DecisionError(
+                409, "the ERP was unavailable while checking this invoice: retry it first"
+            )
+        if invoice.total is None and not reject_unreadable:
             raise DecisionError(409, "the invoice has no total")
 
         requirement = requirement_for(
-            invoice.total, [(e.type, e.severity) for e in invoice.exceptions], deps.policy
+            invoice.total or Decimal(0),
+            [(e.type, e.severity) for e in invoice.exceptions],
+            deps.policy,
         )
         if decision == "approved":
             if requirement.blocked:
@@ -287,3 +305,102 @@ def _result(
     return DecisionResult(
         invoice.id, str(invoice.status), count, requirement.approvers, payment, note
     )
+
+
+# ---------------------------------------------------------------- retrying the ERP
+
+
+@dataclass(frozen=True)
+class RetryResult:
+    invoice_id: int
+    status: str
+    retried: bool  # False: the invoice was not waiting on the ERP (e.g. a double click)
+    attempts: int  # automatic attempts used so far
+
+
+def _stamp(invoice: Invoice, auto: bool, now: datetime) -> None:
+    """Remember when the ERP was last tried and how many automatic retries have been used."""
+    decision = dict(invoice.decision or {})
+    attempts = int(decision.get("retry_attempts", 0)) + (1 if auto else 0)
+    invoice.decision = {
+        **decision,
+        "retry_attempts": attempts,
+        "last_attempt_at": now.isoformat(),
+    }
+
+
+def retry_erp(
+    runner: Runner, invoice_id: int, auto: bool = False, now: datetime | None = None
+) -> RetryResult:
+    """Run an `erp_unavailable` invoice again. Safe to repeat and to double-click.
+
+    * The ERP failed while checking the invoice (nothing was approved): the workflow starts again
+      from the stored extraction.
+    * The ERP failed when the payment was posted (approved, not paid): the paused payment step is
+      resumed. The payment carries its idempotency key, so a payment the ERP did record before
+      the connection dropped is found again, never made twice.
+    An invoice in any other status is left alone (`retried=False`)."""
+    deps = runner.deps
+    stamp = now or datetime.now(UTC)
+    with deps.session_factory() as session:
+        invoice = session.scalar(select(Invoice).where(Invoice.id == invoice_id).with_for_update())
+        if invoice is None or invoice.tenant_id != deps.tenant_id:
+            raise LookupError(f"invoice {invoice_id} not found")
+        if invoice.status != InvoiceStatus.ERP_UNAVAILABLE:
+            used = int((invoice.decision or {}).get("retry_attempts", 0))
+            return RetryResult(invoice.id, str(invoice.status), False, used)
+        _stamp(invoice, auto, stamp)
+        carried = {k: invoice.decision[k] for k in ("retry_attempts", "last_attempt_at")}  # type: ignore[index]
+        at_payment = (invoice.decision or {}).get("route") != "erp_unavailable"
+        thread_id = invoice.thread_id
+        if not at_payment:
+            invoice.status = (
+                InvoiceStatus.EXTRACTED
+            )  # claimed under the row lock: a second click no-ops
+            invoice.decision = None
+        session.commit()
+
+    if at_payment:
+        try:
+            _resume(runner, thread_id)
+        except ErpUnavailable:
+            log.error("payment_erp_unavailable", invoice_id=invoice_id)
+    else:
+        runner.process(invoice_id)
+
+    with deps.session_factory() as session:
+        invoice = session.get(Invoice, invoice_id)
+        assert invoice is not None
+        if invoice.status == InvoiceStatus.ERP_UNAVAILABLE:
+            invoice.decision = {**(invoice.decision or {}), **carried}
+            session.commit()
+        log.info("erp_retry_done", invoice_id=invoice_id, status=invoice.status, auto=auto)
+        return RetryResult(invoice.id, str(invoice.status), True, carried["retry_attempts"])
+
+
+def retry_due_invoices(
+    runner: Runner, delay_seconds: float, max_attempts: int, now: datetime | None = None
+) -> list[RetryResult]:
+    """One sweep: retry every `erp_unavailable` invoice that has waited `delay_seconds` since its
+    last attempt and has used fewer than `max_attempts` automatic retries."""
+    deps = runner.deps
+    moment = now or datetime.now(UTC)
+    with deps.session_factory() as session:
+        rows = session.execute(
+            select(Invoice.id, Invoice.decision, Invoice.updated_at).where(
+                Invoice.tenant_id == deps.tenant_id,
+                Invoice.status == InvoiceStatus.ERP_UNAVAILABLE,
+            )
+        ).all()
+    due: list[int] = []
+    for invoice_id, decision, updated_at in rows:
+        decision = decision or {}
+        if int(decision.get("retry_attempts", 0)) >= max_attempts:
+            continue
+        last = decision.get("last_attempt_at")
+        since = datetime.fromisoformat(last) if last else updated_at
+        if since.tzinfo is None:
+            since = since.replace(tzinfo=UTC)
+        if moment - since >= timedelta(seconds=delay_seconds):
+            due.append(invoice_id)
+    return [retry_erp(runner, i, auto=True, now=moment) for i in due]

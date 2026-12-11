@@ -58,6 +58,9 @@ class ApiClient:
     def reject(self, invoice_id: int, comment: str | None) -> dict[str, Any]:
         return self._request("POST", f"/invoices/{invoice_id}/reject", json={"comment": comment})
 
+    def retry(self, invoice_id: int) -> dict[str, Any]:
+        return self._request("POST", f"/invoices/{invoice_id}/retry")
+
     def correct(
         self, invoice_id: int, field: str, new_value: str, reason: str | None
     ) -> dict[str, Any]:

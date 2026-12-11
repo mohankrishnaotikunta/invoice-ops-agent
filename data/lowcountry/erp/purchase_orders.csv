@@ -1,0 +1,12 @@
+PO_NO,SUPPLIER,PO_STATUS,CCY,ITEM,ITEM_DESC,QTY_ORDERED,UNIT_COST
+LC-PO-1001,LC01,open,USD,DEN-GLV-M,"Nitrile gloves medium, box of 100",200,9.40
+LC-PO-1001,LC01,open,USD,DEN-BIB-500,"Patient bibs 13x18, case of 500",40,28.00
+LC-PO-1002,LC02,open,USD,ORT-BRK-20,"Orthodontic brackets, pack of 20",120,36.50
+LC-PO-1002,LC02,open,USD,ORT-WIR-10,"Archwire NiTi, pack of 10",150,14.25
+LC-PO-1003,LC03,open,USD,STR-POU-200,"Sterilization pouches, box of 200",300,11.80
+LC-PO-1004,LC01,open,USD,DEN-AMG-50,"Amalgam capsules, box of 50",400,21.60
+LC-PO-1004,LC01,open,USD,DEN-ETC-1,"Etchant gel 5 mL, each",500,6.40
+LC-PO-1005,LC02,open,USD,ORT-ELA-100,"Elastic ligatures, bag of 100",600,7.15
+LC-PO-1006,LC03,open,USD,STR-IND-100,"Sterilization indicator strips, box of 100",220,12.40
+LC-PO-1007,LC01,open,USD,DEN-CEM-1,"Dental cement kit, each",90,47.00
+LC-PO-1008,LC02,open,USD,ORT-RET-1,"Retainer case, each",700,2.10
