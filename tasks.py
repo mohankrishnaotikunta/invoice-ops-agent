@@ -3,7 +3,7 @@
     uv run python tasks.py <command>
 
 Commands: up, down, logs, test, lint, fmt, smoke, seed, download, contracts, retrieval, ui,
-checks, judge, accuracy, run-all, eval.
+checks, judge, accuracy, run-all, replay, eval.
 Extra arguments after `accuracy` or `eval` are passed to the script, e.g. `accuracy --limit 5`.
 Each command prints what it runs, and exits with the failing step's exit code.
 """
@@ -141,6 +141,10 @@ TASKS: dict[str, tuple[str, Callable[[], int]]] = {
     "ui": (
         "run the Streamlit review UI locally on :8501 (the API must be up)",
         lambda: run(["uv", "run", "streamlit", "run", "ui/app.py"]),
+    ),
+    "replay": (
+        "replayed extraction eval (CI's accuracy floor; no model, free)",
+        lambda: run(["uv", "run", "python", "evals/replay_eval.py"]),
     ),
     "eval": ("reseed, run the eval harness with ERP failures, write evals/report.md", eval_task),
 }

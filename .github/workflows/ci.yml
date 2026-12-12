@@ -1,0 +1,75 @@
+# CI: lint, tests against a real Postgres+pgvector, then a replayed extraction eval.
+# Nothing here calls a paid API: no API keys are configured, and LLM answers are replayed from
+# tests/fixtures/. The accuracy floor is EVAL_MIN_EXTRACTION_ACCURACY (app/config.py).
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: invoiceops
+          POSTGRES_PASSWORD: invoiceops
+          POSTGRES_DB: invoiceops
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U invoiceops"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://invoiceops:invoiceops@localhost:5432/invoiceops
+      LLM_PROVIDER: ollama # never a paid provider in CI
+      REQUIRE_DB: "1"
+      REQUIRE_EMBEDDINGS: "1"
+      REQUIRE_TESSERACT: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install Tesseract (the OCR tests)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Cache the embedding model
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-all-MiniLM-L6-v2
+
+      - name: Lint
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: Tests
+        run: uv run pytest
+
+      - name: Generate the synthetic invoices
+        run: |
+          uv run alembic upgrade head
+          uv run python data/seed.py
+          uv run python data/generate_invoices.py
+
+      - name: The generated answer keys match the committed ones
+        run: git diff --exit-code -- data/golden
+
+      - name: Replayed extraction eval (fails below the accuracy floor)
+        run: uv run python evals/replay_eval.py

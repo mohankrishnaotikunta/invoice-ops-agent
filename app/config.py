@@ -42,6 +42,10 @@ class Settings(BaseSettings):
     erp_auto_retry_max: int = Field(default=3, ge=0)
     erp_auto_retry_enabled: bool = True
 
+    # CI fails when the replayed extraction eval (evals/replay_eval.py) scores below this share of
+    # (invoice, field) pairs correct.
+    eval_min_extraction_accuracy: float = Field(default=0.90, ge=0.0, le=1.0)
+
     # Contract clause embeddings (app/contracts.py): 384 dimensions, matches contract_chunks.
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
 

@@ -15,6 +15,7 @@ __pycache__/
 data/raw/
 data/invoices/
 data/lowcountry/invoices/
+data/lowcountry/erp/payments_out.csv
 data/cache/
 
 # Editors / OS

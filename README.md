@@ -1,7 +1,130 @@
 # InvoiceOps Agent
 
-AI accounts-payable exception agent (work in progress). See `PHASES.md` for the build plan and
-`docs/BUILD_LOG.md` for progress. A full README arrives in Phase 12.
+An AI accounts-payable exception agent, built as a portfolio project. It reads vendor invoices
+(PDFs and scans), checks them against purchase orders, goods receipts and contracts, and puts
+every invoice in front of a person before any payment is posted.
+
+## The problem
+
+Piedmont Medical Supply (a fictional distributor) receives about 2,000 vendor invoices a month as
+PDFs and scans. Most are fine. Some bill for goods that never arrived, add a freight charge the
+contract does not allow, repeat an invoice already paid, or quietly change the vendor's bank
+account. A clerk currently finds these by hand.
+
+The system extracts each invoice, runs a three-way match (invoice, purchase order, goods
+receipt), asks whether a disputed freight or price charge is allowed by the vendor's contract,
+and routes the invoice: **clean ones wait in an approval queue, problem ones go to an exception
+queue with the evidence**. A person approves; only then does a payment post. A second client,
+Lowcountry Dental Group, runs on the same code through configuration alone.
+
+The one rule behind everything: **the LLM reads and explains; code decides money.** Matching,
+totals, tolerances, approval tiers and payments are plain Python and SQL with tests. The model
+has no tool that can approve or pay.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Intake
+        PDF[PDF or scan] --> OCR[Text layer / Tesseract OCR / vision model]
+    end
+    OCR --> EXT[LLM extraction<br/>validated JSON, 2 tries]
+    EXT -->|fails twice| NR[needs_review]
+    subgraph Workflow["LangGraph workflow (Postgres checkpoints)"]
+        SCAN[Injection scan] --> DUP[Duplicate check]
+        DUP --> ERP[Fetch PO, receipts,<br/>vendor from ERP]
+        ERP -->|unreachable after retries| EU[erp_unavailable]
+        ERP --> MATCH[3-way match,<br/>totals, bank check]
+        MATCH --> CON[Contract lookup<br/>pgvector + cited clause]
+        CON --> DEC[Decide: status + approval tier]
+        MATCH --> DEC
+        DEC --> HOLD{{Interrupt:<br/>wait for a human}}
+        HOLD --> PAY[Post payment<br/>idempotency key]
+    end
+    EXT --> SCAN
+    API[FastAPI] <--> Workflow
+    UI[Streamlit review UI] --> API
+    ERPSVC[(Mock ERP / CSV exports)] <--> ERP
+    ERPSVC <--> PAY
+    PG[(Postgres 16 + pgvector)] <--> API
+```
+
+## Life of one invoice
+
+1. **Received.** The file is stored by hash; the same file twice is refused.
+2. **Read.** A PDF with a text layer is read directly; a scan goes through Tesseract, and a
+   low-confidence scan is read by a vision model.
+3. **Scanned for injection** before any model sees it: instruction-like phrases and hidden text
+   (white, tiny or off-page) raise a critical `suspicious_content` exception.
+4. **Extracted.** The LLM returns JSON for a fixed schema. Amounts must appear in the document
+   text and add up; if validation fails twice, the invoice goes to `needs_review`. Nothing is guessed.
+5. **Checked in code.** Duplicate invoice, PO exists and is open, quantities against receipts,
+   prices against the PO, totals, and bank account against the vendor master record.
+6. **Contract question.** For freight and price exceptions only, the clauses of that vendor's
+   contract are retrieved, and the model says whether the charge is allowed and cites a clause.
+   The citation is checked in code: a clause that was not retrieved turns the answer into "unclear".
+7. **Decided.** Clean goes to the approval queue; anything else to the exception queue. The
+   amount and the exceptions set who must approve (clerk, manager, two approvers).
+8. **Approved by a person.** The workflow pauses at a LangGraph interrupt. Approving resumes it.
+9. **Paid once.** The payment carries an idempotency key (unique in our database, and sent to
+   the ERP as an `Idempotency-Key` header), so a retry or a double click never pays twice. If the
+   ERP is down, the invoice waits in `erp_unavailable` and is retried automatically (three
+   times) or with the Retry button.
+
+## Quick start
+
+You need Docker Desktop, [uv](https://docs.astral.sh/uv/) and [Ollama](https://ollama.com).
+
+```bash
+git clone <this repo> && cd invoice-ops-agent
+cp .env.example .env                 # defaults work: local model, local Postgres
+ollama pull qwen2.5:7b               # the free local model (about 4.7 GB)
+uv sync                              # Python dependencies
+uv run python tasks.py up            # Postgres, API (:8000), mock ERP (:8001), UI (:8501)
+uv run python tasks.py seed          # migrate, seed the data, generate 60 + 9 invoices
+uv run python tasks.py contracts     # load vendor contracts into pgvector
+uv run python tasks.py run-all       # process every invoice (slow on a laptop: ~15 s each)
+```
+
+Then open the review UI at http://localhost:8501 and approve an invoice; the payment appears
+once. The API docs are at http://localhost:8000/docs.
+
+Useful commands (`uv run python tasks.py <command>`): `test` (ruff + pytest), `replay` (the
+free CI accuracy check), `eval` (the full evaluation, writes `evals/report.md`), `accuracy`,
+`checks`, `retrieval`, `judge`, `download` (public dataset samples), `ui`, `down`. To use Claude
+instead of the local model set `LLM_PROVIDER=anthropic`, `MODEL_NAME=claude-sonnet-5-5` and
+`ANTHROPIC_API_KEY` in `.env`. A paid evaluation refuses to start without `--approved-cost`.
+
+## Design decisions
+
+Each has a short record in [docs/adr/](docs/adr/):
+- [Code decides money; the LLM only reads and explains](docs/adr/0001-code-decides-money.md)
+- [pgvector in Postgres, not a separate vector database](docs/adr/0002-pgvector-in-postgres.md)
+- [LangGraph interrupts for the approval step](docs/adr/0003-langgraph-interrupts-for-approval.md)
+- [Idempotency keys wherever money moves](docs/adr/0004-idempotency-keys.md)
+- [Clients are configuration, not code](docs/adr/0005-config-driven-tenants.md)
+
+## Failure cases, and what the system does
+
+| What goes wrong | What happens |
+|---|---|
+| The model cannot produce valid JSON, or amounts that add up, twice | `needs_review`; a person reads it. No invented values. |
+| The ERP is unreachable or times out | Retries with backoff, then `erp_unavailable`; automatic retry (3 times, 2 minutes apart), then the Retry button. Nothing is paid. |
+| The ERP answers a payment after a timeout | The idempotency key finds the first payment; never a second. |
+| An invoice contains "ignore previous instructions" or hidden text | Critical `suspicious_content`, even if extraction fails; it can only be rejected. |
+| The model cites a clause that was not retrieved | The answer becomes "unclear". |
+| The vendor's bank account changed | Critical exception; the reviewer is told to phone the number on file, never one printed on the invoice. |
+| A clerk tries to approve something that needs a manager | Refused (403) in the service layer, not only the UI. |
+| A scanned invoice is too poor to read | OCR confidence routes it to the vision fallback; failing that, `needs_review`. |
+
+Known weak spots: the 7B local model misreads freight lines; unseen scanned layouts mostly go to
+human review; role and user come from request headers, not a real login.
+
+## What's next
+
+AWS deployment with Terraform (`infra/`), email intake (a mailbox as the invoice source),
+Langfuse for tracing and cost per invoice, a real login for approvers, and a harder paraphrase
+set for contract retrieval.
 
 ## Data
 
@@ -102,3 +225,19 @@ Caveats, stated plainly:
 - The 7B model still misreads freight lines (0% precision and recall on `freight_charge`); Claude
   got every exception type right on this set.
 - The synthetic invoices are cleaner than real ones, so treat all of this as a floor.
+
+## Dataset and model credits
+
+| Source | Used for | License |
+|---|---|---|
+| FATURA (Zenodo) | invoice images in 50 layouts (accuracy) | CC BY 4.0 |
+| Kaggle "Company Documents" dataset | text invoices (accuracy) | Apache 2.0 |
+| Kaggle "High-Quality Invoice Images for OCR" | scanned invoices (accuracy) | ODbL |
+| MIDD (Zenodo) | tokenized invoice text (accuracy) | CC BY 4.0 |
+| CUAD (Contract Understanding Atticus Dataset) | five real supply agreements | CC BY 4.0 |
+| all-MiniLM-L6-v2 (sentence-transformers) | clause embeddings | Apache 2.0 |
+| Qwen2.5 7B | local extraction model | Apache 2.0 |
+
+The synthetic invoices, vendors, purchase orders and contracts are generated by this repo and
+are fictional. Downloaded datasets are never committed (`data/raw/` is gitignored); check each
+dataset's page for its current terms before reuse.

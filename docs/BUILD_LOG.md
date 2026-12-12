@@ -728,3 +728,63 @@ they are covered by the commit messages and still need writing up.
   public-source table in `report.md` is the first run's (MIDD and 14 FATURA-degraded still
   unread). Re-run `tasks.py eval --provider anthropic --model claude-sonnet-5-5 --approved-cost`
   after adding credits; answers already received are cached.
+
+
+---
+
+## Phase 11: Tests and CI (2026-12-11)
+
+### What was built
+- `.github/workflows/ci.yml`: Postgres 16 + pgvector service, `uv sync --frozen`, Tesseract,
+  ruff check and format, the full pytest suite (`REQUIRE_DB`, `REQUIRE_EMBEDDINGS` and
+  `REQUIRE_TESSERACT` set, so a missing dependency fails instead of skipping), then the
+  generated answer keys must equal the committed ones, then the replayed eval.
+- `evals/replay_eval.py` (`tasks.py replay`): extracts the 60 synthetic invoices with recorded
+  model answers (`tests/fixtures/llm/synthetic_extraction.json`, cut from the response cache by
+  `scripts/record_eval_fixture.py`) and fails when the share of (invoice, field) pairs correct
+  is below `EVAL_MIN_EXTRACTION_ACCURACY` (config, default 0.90; today 93.3%, 560/600, the same
+  as the live Ollama run). Exit 2 means a recorded answer is missing (the prompt changed:
+  re-record).
+- New tests: `test_log`, `test_replay_eval` (threshold, missing fixture, fixture covers every
+  invoice, CI has no paid API key), plus the Phase 10 retry tests.
+
+### Decisions, in plain language
+- **CI cannot spend money.** No API key is configured, the provider is forced to `ollama`, and a
+  test fails if the workflow mentions an Anthropic key. Model answers are replayed from files.
+- **The floor is a number in config**, so a prompt change that makes extraction worse fails the
+  build instead of being noticed weeks later.
+- **Determinism is checked, not assumed**: CI regenerates the golden answer keys and fails on any
+  difference from the committed ones, because the replayed answers are keyed by exact prompt text.
+
+### Done when
+- Workflow is clearly correct: **PASS, but not run.** `act` is not installed here and a hosted
+  run needs a push. I validated the YAML, ran every step locally (lint, tests, seed, golden diff,
+  replay) and the suite passes. The first real run on GitHub may still need small fixes (the
+  embedding-model download and Tesseract on the runner are the likeliest).
+
+### Deferred / known issues
+- No coverage measurement (pytest-cov not added).
+- The replay fixture is from the local 7B model; there is no replayed Claude eval in CI by design.
+
+---
+
+## Phase 12: README and docs (2026-12-11)
+
+### What was built
+- `README.md`: the Piedmont problem, a Mermaid architecture diagram, the life of one invoice,
+  quick start, results (Ollama and Claude, per data source), design decisions, a failure-case
+  table, what's next, and dataset and model credits with licenses.
+- `docs/adr/0001-0005`: code decides money; pgvector in Postgres; LangGraph interrupts for
+  approval; idempotency keys; config-driven tenants.
+
+### Done when
+- "Following the README from a fresh clone works end to end": **mostly verified.** I copied every
+  tracked and new file (no data, caches or `.env`) into a clean folder and ran, there: install
+  (`uv sync --frozen`), ruff, migrate, seed, generate invoices, a diff of the answer keys against
+  the committed ones (identical), the replay eval (93.3%) and the whole pytest suite. That caught
+  one real bug (a new test needed the gitignored Lowcountry PDFs), now fixed. Not done: rebuilding
+  the Docker images from scratch, and `run-all` (about 15 s per invoice on a laptop).
+
+### Deferred / known issues
+- `docs/onboarding-runbook.md` (named in CLAUDE.md) is still unwritten.
+- The README quick start assumes Docker Desktop, uv and Ollama are installed.

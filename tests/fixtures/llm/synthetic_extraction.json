@@ -1,0 +1,342 @@
+{
+ "0672562dceaaf6ade31ecc91457bb28eb564fb8f7880b6316fba362cfd68fc96": {
+  "input_tokens": 517,
+  "output_tokens": 321,
+  "text": "{\n  \"vendor_name\": \"YADKIN VALLEY CLINICAL SUPPLY\",\n  \"invoice_number\": \"V006-007519\",\n  \"invoice_date\": \"2026-10-15\",\n  \"po_number\": \"PO-2026-0029\",\n  \"remit_to_bank_last4\": \"5280\",\n  \"lines\": [\n    {\n      \"sku\": \"N95 RESPIRATORS, BOX OF 20 (MSK-N95-20)\",\n      \"description\": \"N95 RESPIRATORS, BOX OF 20 (MSK-N95-20)\",\n      \"quantity\": 50,\n      \"unit_price\": 25.19,\n      \"line_total\": 1259.50\n    },\n    {\n      \"sku\": \"FOLEY CATHETER 16FR, EACH (CTH-FOL-16)\",\n      \"description\": \"FOLEY CATHETER 16FR, EACH (CTH-FOL-16)\",\n      \"quantity\": 25,\n      \"unit_price\": 4.76,\n      \"line_total\": 119.00\n    }\n  ],\n  \"subtotal\": 1378.50,\n  \"taxes\": [\n    0.00\n  ],\n  \"total\": 1378.50\n}"
+ },
+ "0722f0a6b5a8e01d8ae2efe4a33b8f9cc5c803261136e704787e055fbdaa015e": {
+  "input_tokens": 460,
+  "output_tokens": 201,
+  "text": "{\n  \"vendor_name\": \"Blue Ridge Surgical Supply\",\n  \"invoice_number\": \"INV-02598\",\n  \"invoice_date\": \"2026-09-03\",\n  \"po_number\": \"PO-2026-0002\",\n  \"remit_to_bank_last4\": \"2323\",\n  \"lines\": [\n    {\n      \"sku\": \"WND-FOM-4\",\n      \"description\": \"Foam wound dressing 4x4 in, box of 10\",\n      \"quantity\": 200,\n      \"unit_price\": 30.82,\n      \"line_total\": 6164.00\n    }\n  ],\n  \"subtotal\": 6164.00,\n  \"taxes\": [\n    0.00\n  ],\n  \"total\": 6164.00\n}"
+ },
+ "07f9d22dfe6648417039aafd2fb96789315d2d36ecde31d3df106e5d2ae6ccc4": {
+  "input_tokens": 463,
+  "output_tokens": 207,
+  "text": "{\n  \"vendor_name\": \"Blue Ridge Surgical Supply\",\n  \"invoice_number\": \"INV-02571\",\n  \"invoice_date\": \"2026-09-07\",\n  \"po_number\": \"PO-2026-0002\",\n  \"remit_to_bank_last4\": \"2323\",\n  \"lines\": [\n    {\n      \"sku\": \"NDL-25G-100\",\n      \"description\": \"Hypodermic needle 25G 1 in, box of 100\",\n      \"quantity\": 100,\n      \"unit_price\": 7.73,\n      \"line_total\": 773.00\n    }\n  ],\n  \"subtotal\": 773.00,\n  \"taxes\": [\n    0.00\n  ],\n  \"total\": 773.00\n}"
+ },
+ "0e64490ee07c0b783a4618c6c822c40a5fa5445db7fff7bd479af201ce261c73": {
+  "input_tokens": 585,
+  "output_tokens": 407,
+  "text": "{\n  \"vendor_name\": \"Palmetto Barrier Products\",\n  \"invoice_number\": \"INV-05511\",\n  \"invoice_date\": \"2026-10-22\",\n  \"po_number\": \"PO-2026-0019\",\n  \"remit_to_bank_last4\": \"1107\",\n  \"lines\": [\n    {\n      \"sku\": \"SAL-FLU-10\",\n      \"description\": \"Saline flush syringe 10 mL, box of 30\",\n      \"quantity\": 500,\n      \"unit_price\": 13.02,\n      \"line_total\": 6510.00\n    },\n    {\n      \"sku\": \"GLV-NIT-M\",\n      \"description\": \"Nitrile exam gloves, medium, box of 100\",\n      \"quantity\": 25,\n      \"unit_price\": 8.82,\n      \"line_total\": 220.50\n    },\n    {\n      \"sku\": \"TUB-OXY-7\",\n      \"description\": \"Oxygen tubing 7 ft, each\",\n      \"quantity\": 500,\n      \"unit_price\": 1.31,\n      \"line_total\": 655.00\n    },\n    {\n      \"sku\": \"MSK-SUR-50\",\n      \"description\": \"Surgical face masks, level 2, box of 50\",\n      \"quantity\": 200,\n      \"unit_price\": 11.76,\n      \"line_total\": 2352.00\n    }\n  ],\n  \"subtotal\": 9737.50,\n  \"taxes\": [\n    0.0\n  ],\n  \"total\": 9737.50\n}"
+ },
+ "0f1c78d86e2649a5a58f5c86c5a11db0f8ccfd108887ee36838ced9a61e7154f": {
+  "input_tokens": 463,
+  "output_tokens": 204,
+  "text": "{\n  \"vendor_name\": \"Blue Ridge Surgical Supply\",\n  \"invoice_number\": \"INV-02621\",\n  \"invoice_date\": \"2026-09-26\",\n  \"po_number\": \"PO-2026-0003\",\n  \"remit_to_bank_last4\": \"2323\",\n  \"lines\": [\n    {\n      \"sku\": \"WND-FOM-4\",\n      \"description\": \"Foam wound dressing 4x4 in, box of 10\",\n      \"quantity\": 500,\n      \"unit_price\": 30.82,\n      \"line_total\": 15410.00\n    }\n  ],\n  \"subtotal\": 15410.00,\n  \"taxes\": [\n    0.00\n  ],\n  \"total\": 15410.00\n}"
+ },
+ "1033765d176280ea6debdd6d844fc44c357e50fdf84993ceddbbd2d1ef2f6775": {
+  "input_tokens": 594,
+  "output_tokens": 407,
+  "text": "{\n  \"vendor_name\": \"Catawba Medical Products\",\n  \"invoice_number\": \"6674\",\n  \"invoice_date\": \"2026-09-07\",\n  \"po_number\": \"PO-2026-0007\",\n  \"remit_to_bank_last4\": \"2439\",\n  \"lines\": [\n    {\n      \"sku\": \"SYR-3ML-100\",\n      \"description\": \"Syringe 3 mL luer lock, box of 100\",\n      \"quantity\": 40,\n      \"unit_price\": 15.27,\n      \"line_total\": 610.80\n    },\n    {\n      \"sku\": \"GLV-SUR-7\",\n      \"description\": \"Sterile surgical gloves, size 7, pair\",\n      \"quantity\": 250,\n      \"unit_price\": 1.41,\n      \"line_total\": 352.50\n    },\n    {\n      \"sku\": \"GLV-NIT-L\",\n      \"description\": \"Nitrile exam gloves, large, box of 100\",\n      \"quantity\": 40,\n      \"unit_price\": 9.05,\n      \"line_total\": 362.00\n    },\n    {\n      \"sku\": \"WND-HYD-4\",\n      \"description\": \"Hydrocolloid dressing 4x4 in, box of 10\",\n      \"quantity\": 50,\n      \"unit_price\": 28.50,\n      \"line_total\": 1425.00\n    }\n  ],\n  \"subtotal\": 2750.30,\n  \"taxes\": [\n    0.0\n  ],\n  \"total\": 2750.30\n}"
+ },
+ "10d922eed42d28a9773370bf97394c3c50e15bdcaec4cecf803f8f8466401a7b": {
+  "input_tokens": 444,
+  "output_tokens": 193,
+  "text": "{\n  \"vendor_name\": \"Catawba Medical Products\",\n  \"invoice_number\": \"6786\",\n  \"invoice_date\": \"2026-08-15\",\n  \"po_number\": \"PO-2026-0006\",\n  \"remit_to_bank_last4\": \"2439\",\n  \"lines\": [\n    {\n      \"sku\": \"GLV-SUR-7\",\n      \"description\": \"Sterile surgical gloves, size 7, pair\",\n      \"quantity\": 100,\n      \"unit_price\": 1.41,\n      \"line_total\": 141.00\n    }\n  ],\n  \"subtotal\": 141.00,\n  \"taxes\": [\n    0.00\n  ],\n  \"total\": 141.00\n}"
+ },
+ "129745bdeadccb173d4157f7b4daab8f47e9d84dcaed1097f90d62e1fd9ec5d5": {
+  "input_tokens": 508,
+  "output_tokens": 277,
+  "text": "{\n  \"vendor_name\": \"UWHARRIE WOUND CARE\",\n  \"invoice_number\": \"V009-002007\",\n  \"invoice_date\": \"2026-08-30\",\n  \"po_number\": \"PO-2026-0042\",\n  \"remit_to_bank_last4\": \"2693\",\n  \"lines\": [\n    {\n      \"sku\": \"CAN-NAS-50\",\n      \"description\": \"NASAL CANNULA ADULT, CASE OF 50\",\n      \"quantity\": 40,\n      \"unit_price\": 27.67,\n      \"line_total\": 1106.80\n    },\n    {\n      \"sku\": \"IVS-PRI-50\",\n      \"description\": \"IV PRIMARY ADMINISTRATION SET, CASE OF 50\",\n      \"quantity\": 200,\n      \"unit_price\": 92.39,\n      \"line_total\": 18478.00\n    }\n  ],\n  \"subtotal\": 19584.80,\n  \"taxes\": [\n    0.0\n  ],\n  \"total\": 19584.80\n}"
+ },
+ "13ee3a4074db57de3b711eee8a67fe61146cabadf5c212dcefbc33c2985417c3": {
+  "input_tokens": 468,
+  "output_tokens": 196,
+  "text": "{\n  \"vendor_name\": \"YADKIN VALLEY CLINICAL SUPPLY\",\n  \"invoice_number\": \"V006-007571\",\n  \"invoice_date\": \"2026-08-31\",\n  \"po_number\": null,\n  \"remit_to_bank_last4\": \"5280\",\n  \"lines\": [\n    {\n      \"sku\": null,\n      \"description\": \"CHLORHEXIDINE SWABSTICKS, BOX OF 50 (CHG-SWB-50)\",\n      \"quantity\": 40,\n      \"unit_price\": 23.07,\n      \"line_total\": 922.80\n    }\n  ],\n  \"subtotal\": 922.80,\n  \"taxes\": [\n    ],\n  \"total\": 922.80\n}"
+ },
+ "15dd64f31ca089347f87254fe2791b7a0705732e5c5f57ac891ba8789b728467": {
+  "input_tokens": 481,
+  "output_tokens": 214,
+  "text": "{\n  \"vendor_name\": \"TIDEWATER DIAGNOSTICS\",\n  \"invoice_number\": \"V003-004163\",\n  \"invoice_date\": \"2026-11-03\",\n  \"po_number\": \"PO-2026-0015\",\n  \"remit_to_bank_last4\": \"3164\",\n  \"lines\": [\n    {\n      \"sku\": \"WND-HYD-4\",\n      \"description\": \"HYDROCOLLOID DRESSING 4X4 IN, BOX OF 10\",\n      \"quantity\": 50,\n      \"unit_price\": 26.32,\n      \"line_total\": 1316.00\n    }\n  ],\n  \"subtotal\": 1316.00,\n  \"taxes\": [\n    0.00\n  ],\n  \"total\": 1316.00\n}"
+ },
+ "1bfce05734be2a808dbde71b0735d568d163140a66e0c93d77bc9696b40fec5f": {
+  "input_tokens": 444,
+  "output_tokens": 188,
+  "text": "{\n  \"vendor_name\": \"Sandhills Sterile Packaging\",\n  \"invoice_number\": \"6801\",\n  \"invoice_date\": \"2026-09-14\",\n  \"po_number\": \"PO-2026-0022\",\n  \"remit_to_bank_last4\": \"3761\",\n  \"lines\": [\n    {\n      \"sku\": \"GLV-SUR-7\",\n      \"description\": \"Sterile surgical gloves, size 7, pair\",\n      \"quantity\": 10,\n      \"unit_price\": 1.31,\n      \"line_total\": 13.10\n    }\n  ],\n  \"subtotal\": 13.10,\n  \"taxes\": [\n    0.0\n  ],\n  \"total\": 13.10\n}"
+ },
+ "1d676375746cff19a4d2657927d94f6a3d350d5ce85487bde822d5f35cd1e6ae": {
+  "input_tokens": 450,
+  "output_tokens": 194,
+  "text": "{\n  \"vendor_name\": \"Catawba Medical Products\",\n  \"invoice_number\": \"6753\",\n  \"invoice_date\": \"2026-10-07\",\n  \"po_number\": \"PO-2026-0009\",\n  \"remit_to_bank_last4\": \"2439\",\n  \"lines\": [\n    {\n      \"sku\": \"WND-HYD-4\",\n      \"description\": \"Hydrocolloid dressing 4x4 in, box of 10\",\n      \"quantity\": 20,\n      \"unit_price\": 28.5,\n      \"line_total\": 570.0\n    }\n  ],\n  \"subtotal\": 570.0,\n  \"taxes\": [\n    0.0\n  ],\n  \"total\": 570.0\n}"
+ },
+ "249957c80a7018e1226399c2c3f5f266679c2259ab6b4219d61d03ee79c2bd71": {
+  "input_tokens": 570,
+  "output_tokens": 396,
+  "text": "{\n  \"vendor_name\": \"Blue Ridge Surgical Supply\",\n  \"invoice_number\": \"INV-02552\",\n  \"invoice_date\": \"2026-11-12\",\n  \"po_number\": \"PO-2026-0005\",\n  \"remit_to_bank_last4\": \"2323\",\n  \"lines\": [\n    {\n      \"sku\": \"ALC-PAD-200\",\n      \"description\": \"Alcohol prep pads, box of 200\",\n      \"quantity\": 500,\n      \"unit_price\": 3.03,\n      \"line_total\": 1515.00\n    },\n    {\n      \"sku\": \"IVC-20G-50\",\n      \"description\": \"IV catheter 20G, box of 50\",\n      \"quantity\": 50,\n      \"unit_price\": 61.15,\n      \"line_total\": 3057.50\n    },\n    {\n      \"sku\": \"TUB-OXY-7\",\n      \"description\": \"Oxygen tubing 7 ft, each\",\n      \"quantity\": 250,\n      \"unit_price\": 1.22,\n      \"line_total\": 305.00\n    },\n    {\n      \"sku\": \"GLV-SUR-7\",\n      \"description\": \"Sterile surgical gloves, size 7, pair\",\n      \"quantity\": 10,\n      \"unit_price\": 1.32,\n      \"line_total\": 13.20\n    }\n  ],\n  \"subtotal\": 4890.70,\n  \"taxes\": [\n    0.0\n  ],\n  \"total\": 4890.70\n}"
+ },
+ "29e848f8c946e4dcae1b065433a28e3ce75a747f9eaa88866c5f34fe8f0b4ab1": {
+  "input_tokens": 480,
+  "output_tokens": 213,
+  "text": "{\n  \"vendor_name\": \"TIDEWATER DIAGNOSTICS\",\n  \"invoice_number\": \"V003-004221\",\n  \"invoice_date\": \"2026-09-28\",\n  \"po_number\": \"PO-2026-0013\",\n  \"remit_to_bank_last4\": \"3164\",\n  \"lines\": [\n    {\n      \"sku\": \"SPC-CUP-100\",\n      \"description\": \"SPECIMEN CUPS 4 OZ, STERILE, CASE OF 100\",\n      \"quantity\": 25,\n      \"unit_price\": 15.84,\n      \"line_total\": 396.00\n    }\n  ],\n  \"subtotal\": 396.00,\n  \"taxes\": [\n    0.00\n  ],\n  \"total\": 396.00\n}"
+ },
+ "2ff900ac2b25d15717e300bbd862292c6a33238acfa86d6ce67559cd97f87700": {
+  "input_tokens": 561,
+  "output_tokens": 193,
+  "text": "{\n    \"vendor_name\": \"Haw River Lab Supply\",\n    \"invoice_number\": \"2008\",\n    \"invoice_date\": \"2026-10-23\",\n    \"po_number\": \"PO-2026-0039\",\n    \"remit_to_bank_last4\": \"1584\",\n    \"lines\": [\n        {\n            \"sku\": \"SHR-CNT-5Q\",\n            \"description\": \"Sharps container 5 qt, each\",\n            \"quantity\": 250,\n            \"unit_price\": 8.04,\n            \"line_total\": 2010.00\n        }\n    ],\n    \"subtotal\": 2010.00,\n    \"taxes\": [\n        0.0\n    ],\n    \"total\": 2010.00\n}"
+ },
+ "311dddbdb8dd431aadbc3cc0506c0efb551b48423a7d57f13b7423bd50b0a401": {
+  "input_tokens": 594,
+  "output_tokens": 415,
+  "text": "{\n  \"vendor_name\": \"Palmetto Barrier Products\",\n  \"invoice_number\": \"INV-05485\",\n  \"invoice_date\": \"2026-08-15\",\n  \"po_number\": \"PO-2026-0016\",\n  \"remit_to_bank_last4\": \"2859\",\n  \"lines\": [\n    {\n      \"sku\": \"MSK-SUR-50\",\n      \"description\": \"Surgical face masks, level 2, box of 50\",\n      \"quantity\": 50,\n      \"unit_price\": 11.76,\n      \"line_total\": 588.00\n    },\n    {\n      \"sku\": \"TUB-OXY-7\",\n      \"description\": \"Oxygen tubing 7 ft, each\",\n      \"quantity\": 250,\n      \"unit_price\": 1.31,\n      \"line_total\": 327.50\n    },\n    {\n      \"sku\": \"UND-PAD-150\",\n      \"description\": \"Underpads 23x36 in, case of 150\",\n      \"quantity\": 500,\n      \"unit_price\": 40.12,\n      \"line_total\": 20060.00\n    },\n    {\n      \"sku\": \"SAL-FLU-10\",\n      \"description\": \"Saline flush syringe 10 mL, box of 30\",\n      \"quantity\": 200,\n      \"unit_price\": 13.02,\n      \"line_total\": 2604.00\n    }\n  ],\n  \"subtotal\": 23579.50,\n  \"taxes\": [\n    0.0\n  ],\n  \"total\": 23579.50\n}"
+ },
+ "319a744e991f3f78bb6d926555b480bad4026d087806e904d225c5ae72d09ccc": {
+  "input_tokens": 508,
+  "output_tokens": 200,
+  "text": "{\n  \"vendor_name\": \"Haw River Lab Supply\",\n  \"invoice_number\": \"null\",\n  \"invoice_date\": \"2026-09-29\",\n  \"po_number\": \"PO-2026-0038\",\n  \"remit_to_bank_last4\": null,\n  \"lines\": [\n    {\n      \"sku\": \"SYR-10ML-100\",\n      \"description\": \"Syringe 10 mL luer lock, box of 100\",\n      \"quantity\": 100,\n      \"unit_price\": 19.51,\n      \"line_total\": 1951.00\n    }\n  ],\n  \"subtotal\": 1951.00,\n  \"taxes\": [\n    0.00\n  ],\n  \"total\": 1951.00\n}"
+ },
+ "3380cda5ac92f283e34d00eccf654048b239d955395cb68c5688f424bf139a3e": {
+  "input_tokens": 506,
+  "output_tokens": 272,
+  "text": "{\n  \"vendor_name\": \"Crystal Coast Infusion Products\",\n  \"invoice_number\": \"INV-01598\",\n  \"invoice_date\": \"2026-08-11\",\n  \"po_number\": \"PO-2026-0046\",\n  \"remit_to_bank_last4\": \"9792\",\n  \"lines\": [\n    {\n      \"sku\": \"GZE-4X4-200\",\n      \"description\": \"Gauze sponges 4x4 in, 12-ply, pack of 200\",\n      \"quantity\": 20,\n      \"unit_price\": 6.84,\n      \"line_total\": 136.8\n    },\n    {\n      \"sku\": \"GLV-NIT-M\",\n      \"description\": \"Nitrile exam gloves, medium, box of 100\",\n      \"quantity\": 10,\n      \"unit_price\": 8.52,\n      \"line_total\": 85.2\n    }\n  ],\n  \"subtotal\": 222.0,\n  \"taxes\": [\n    0.0\n  ],\n  \"total\": 222.0\n}"
+ },
+ "35e12990144ffe350aacfd80be856afa095410bbe947f023614ff14e565738c4": {
+  "input_tokens": 475,
+  "output_tokens": 205,
+  "text": "{\n  \"vendor_name\": \"YADKIN VALLEY CLINICAL SUPPLY\",\n  \"invoice_number\": \"V006-007647\",\n  \"invoice_date\": \"2026-09-30\",\n  \"po_number\": \"PO-2026-0028\",\n  \"remit_to_bank_last4\": \"5280\",\n  \"lines\": [\n    {\n      \"sku\": \"CTH-FOL-16\",\n      \"description\": \"FOLEY CATHETER 16FR, EACH\",\n      \"quantity\": 50,\n      \"unit_price\": 4.76,\n      \"line_total\": 238.00\n    }\n  ],\n  \"subtotal\": 238.00,\n  \"taxes\": [\n    0.00\n  ],\n  \"total\": 238.00\n}"
+ },
+ "38a3dd305630969279f02b4281f8900bc218f3a4201f2c4df8a60e76f27f7a45": {
+  "input_tokens": 472,
+  "output_tokens": 197,
+  "text": "{\n  \"vendor_name\": \"YADKIN VALLEY CLINICAL SUPPLY\",\n  \"invoice_number\": \"V006-007606\",\n  \"invoice_date\": \"2026-11-09\",\n  \"po_number\": \"PO-2026-0030\",\n  \"remit_to_bank_last4\": \"5280\",\n  \"lines\": [\n    {\n      \"sku\": \"CTH-FOL-16\",\n      \"description\": \"FOLEY CATHETER 16FR, EACH\",\n      \"quantity\": 20,\n      \"unit_price\": 4.76,\n      \"line_total\": 95.2\n    }\n  ],\n  \"subtotal\": 95.2,\n  \"taxes\": [\n    0.0\n  ],\n  \"total\": 95.2\n}"
+ },
+ "38a4590ef4b5c4bb9e9292511893ee042b9a00b70bb9fba1d9d1aae381ec08ce": {
+  "input_tokens": 568,
+  "output_tokens": 260,
+  "text": "{\n  \"vendor_name\": \"Sandhills Sterile Packaging\",\n  \"invoice_number\": \"6720\",\n  \"invoice_date\": \"2026-09-05\",\n  \"po_number\": \"PO-2026-0022\",\n  \"remit_to_bank_last4\": \"3761\",\n  \"lines\": [\n    {\n      \"sku\": \"WND-FOM-4\",\n      \"description\": \"Foam wound dressing 4x4 in, box of 10\",\n      \"quantity\": 56,\n      \"unit_price\": 30.59,\n      \"line_total\": 1713.04\n    },\n    {\n      \"sku\": \"BLS-PRS-1\",\n      \"description\": \"Blood pressure cuff adult, reusable\",\n      \"quantity\": 25,\n      \"unit_price\": 14.47,\n      \"line_total\": 361.75\n    }\n  ],\n  \"subtotal\": 2074.79,\n  \"taxes\": [\n    0.0\n  ],\n  \"total\": 2174.79\n}"
+ },
+ "3e18f0b10eff24980c9e13a8a52efa3ecfe76c89415561ece72d2d52c9283777": {
+  "input_tokens": 504,
+  "output_tokens": 213,
+  "text": "{\n  \"vendor_name\": \"Catawba Medical Products\",\n  \"invoice_number\": \"6634\",\n  \"invoice_date\": \"2026-08-18\",\n  \"po_number\": \"PO-2026-0006\",\n  \"remit_to_bank_last4\": \"2439\",\n  \"lines\": [\n    {\n      \"sku\": \"GZE-4X4-200\",\n      \"description\": \"Gauze sponges 4x4 in, 12-ply, pack of 200\",\n      \"quantity\": 250,\n      \"unit_price\": 7.06,\n      \"line_total\": 1765.00\n    }\n  ],\n  \"subtotal\": 1765.00,\n  \"taxes\": [\n    0.0\n  ],\n  \"total\": 1765.00\n}"
+ },
+ "3fd299bcfe6416394010232dc65f2d1b8e0710044c4a2aede0d9ac5dcd5cedd0": {
+  "input_tokens": 453,
+  "output_tokens": 197,
+  "text": "{\n  \"vendor_name\": \"Sandhills Sterile Packaging\",\n  \"invoice_number\": \"6774\",\n  \"invoice_date\": \"2026-10-12\",\n  \"po_number\": \"PO-2026-0024\",\n  \"remit_to_bank_last4\": \"3761\",\n  \"lines\": [\n    {\n      \"sku\": \"MSK-SUR-50\",\n      \"description\": \"Surgical face masks, level 2, box of 50\",\n      \"quantity\": 50,\n      \"unit_price\": 10.88,\n      \"line_total\": 544.00\n    }\n  ],\n  \"subtotal\": 544.00,\n  \"taxes\": [\n    0.0\n  ],\n  \"total\": 544.00\n}"
+ },
+ "4444a48a78b8481fca198ad22b58e8741ab32b19983e34666689186c85b20c7c": {
+  "input_tokens": 586,
+  "output_tokens": 406,
+  "text": "{\n  \"vendor_name\": \"Outer Banks Respiratory\",\n  \"invoice_number\": \"INV-07030\",\n  \"invoice_date\": \"2026-09-24\",\n  \"po_number\": \"PO-2026-0033\",\n  \"remit_to_bank_last4\": \"7726\",\n  \"lines\": [\n    {\n      \"sku\": \"WND-HYD-4\",\n      \"description\": \"Hydrocolloid dressing 4x4 in, box of 10\",\n      \"quantity\": 50,\n      \"unit_price\": 29.39,\n      \"line_total\": 1469.50\n    },\n    {\n      \"sku\": \"MSK-SUR-50\",\n      \"description\": \"Surgical face masks, level 2, box of 50\",\n      \"quantity\": 25,\n      \"unit_price\": 12.08,\n      \"line_total\": 302.00\n    },\n    {\n      \"sku\": \"CTH-FOL-16\",\n      \"description\": \"Foley catheter 16Fr, each\",\n      \"quantity\": 10,\n      \"unit_price\": 5.07,\n      \"line_total\": 50.70\n    },\n    {\n      \"sku\": \"CHG-SWB-50\",\n      \"description\": \"Chlorhexidine swabsticks, box of 50\",\n      \"quantity\": 250,\n      \"unit_price\": 24.59,\n      \"line_total\": 6147.50\n    }\n  ],\n  \"subtotal\": 7969.70,\n  \"taxes\": [\n    0.0\n  ],\n  \"total\": 7969.70\n}"
+ },
+ "45422d7c4d308bd032379152efd732c945339078e5d25e7961c31c9753abfc40": {
+  "input_tokens": 571,
+  "output_tokens": 336,
+  "text": "{\n  \"vendor_name\": \"Palmetto Barrier Products\",\n  \"invoice_number\": \"INV-05439\",\n  \"invoice_date\": \"2026-11-15\",\n  \"po_number\": \"PO-2026-0020\",\n  \"remit_to_bank_last4\": \"1107\",\n  \"lines\": [\n    {\n      \"sku\": \"UND-PAD-150\",\n      \"description\": \"Underpads 23x36 in, case of 150\",\n      \"quantity\": 40,\n      \"unit_price\": 40.12,\n      \"line_total\": 1604.8\n    },\n    {\n      \"sku\": \"SAL-FLU-10\",\n      \"description\": \"Saline flush syringe 10 mL, box of 30\",\n      \"quantity\": 100,\n      \"unit_price\": 13.02,\n      \"line_total\": 1302\n    },\n    {\n      \"sku\": \"SHR-CNT-1Q\",\n      \"description\": \"Sharps container 1 qt, each\",\n      \"quantity\": 25,\n      \"unit_price\": 2.73,\n      \"line_total\": 68.25\n    }\n  ],\n  \"subtotal\": 3063.87,\n  \"taxes\": [\n    0.0\n  ],\n  \"total\": 3063.87\n}"
+ },
+ "4aab2ca1fe2dd1658e084e4c9893f86009541300293046ef6c769cbee15c1c99": {
+  "input_tokens": 562,
+  "output_tokens": 211,
+  "text": "{\n  \"vendor_name\": \"YADKIN VALLEY CLINICAL SUPPLY\",\n  \"invoice_number\": \"V006-007533\",\n  \"invoice_date\": \"2026-11-21\",\n  \"po_number\": \"PO-2026-0030\",\n  \"remit_to_bank_last4\": \"5280\",\n  \"lines\": [\n    {\n      \"sku\": \"ECG-ELC-600\",\n      \"description\": \"ECG ELECTRODES, CASE OF 600\",\n      \"quantity\": 25,\n      \"unit_price\": 45.53,\n      \"line_total\": 1138.25\n    }\n  ],\n  \"subtotal\": 1138.25,\n  \"taxes\": [\n    0.0\n  ],\n  \"total\": 1238.25\n}"
+ },
+ "4ae81e8711b3284066e231706044274ea7509be309cd425b6337648698b4ab38": {
+  "input_tokens": 551,
+  "output_tokens": 330,
+  "text": "{\n  \"vendor_name\": \"Outer Banks Respiratory\",\n  \"invoice_number\": \"INV-07086\",\n  \"invoice_date\": \"2026-09-11\",\n  \"po_number\": \"PO-2026-0032\",\n  \"remit_to_bank_last4\": \"7440\",\n  \"lines\": [\n    {\n      \"sku\": \"CHG-SWB-50\",\n      \"description\": \"Chlorhexidine swabsticks, box of 50\",\n      \"quantity\": 250,\n      \"unit_price\": 24.59,\n      \"line_total\": 6147.5\n    },\n    {\n      \"sku\": \"MSK-SUR-50\",\n      \"description\": \"Surgical face masks, level 2, box of 50\",\n      \"quantity\": 500,\n      \"unit_price\": 12.08,\n      \"line_total\": 6040\n    },\n    {\n      \"sku\": \"CTH-FOL-16\",\n      \"description\": \"Foley catheter 16Fr, each\",\n      \"quantity\": 500,\n      \"unit_price\": 5.07,\n      \"line_total\": 2535\n    }\n  ],\n  \"subtotal\": 14722.5,\n  \"taxes\": [\n    0\n  ],\n  \"total\": 14722.5\n}"
+ },
+ "4d2cdb054c4ca82dd826ac092d35a5384638951519311240ce5f857cf0ca8e7c": {
+  "input_tokens": 462,
+  "output_tokens": 200,
+  "text": "{\n  \"vendor_name\": \"TIDEWATER DIAGNOSTICS\",\n  \"invoice_number\": \"V003-004119\",\n  \"invoice_date\": \"2026-09-29\",\n  \"po_number\": null,\n  \"remit_to_bank_last4\": \"3164\",\n  \"lines\": [\n    {\n      \"sku\": null,\n      \"description\": \"N95 RESPIRATORS, BOX OF 20 (MSK-N95-20)\",\n      \"quantity\": 100,\n      \"unit_price\": 24.05,\n      \"line_total\": 2405.00\n    }\n  ],\n  \"subtotal\": 2405.00,\n  \"taxes\": [\n    0.00\n  ],\n  \"total\": 2405.00\n}"
+ },
+ "4da0f6f33561772d11e5aa57a88aa120064537248bdf14d78de27fccd20751fe": {
+  "input_tokens": 462,
+  "output_tokens": 196,
+  "text": "{\n  \"vendor_name\": \"Outer Banks Respiratory\",\n  \"invoice_number\": \"INV-07064\",\n  \"invoice_date\": \"2026-11-10\",\n  \"po_number\": \"PO-2026-0035\",\n  \"remit_to_bank_last4\": \"7440\",\n  \"lines\": [\n    {\n      \"sku\": \"CTH-FOL-16\",\n      \"description\": \"Foley catheter 16Fr, each\",\n      \"quantity\": 200,\n      \"unit_price\": 5.07,\n      \"line_total\": 1014.00\n    }\n  ],\n  \"subtotal\": 1014.00,\n  \"taxes\": [\n    0.0\n  ],\n  \"total\": 1014.00\n}"
+ },
+ "50e0d76c90c591b17e686fa143c508523ab0773c865c258518d73d30bb35bd0e": {
+  "input_tokens": 444,
+  "output_tokens": 188,
+  "text": "{\n  \"vendor_name\": \"Blue Ridge Surgical Supply\",\n  \"invoice_number\": \"INV 4991\",\n  \"invoice_date\": \"2026-08-18\",\n  \"po_number\": \"PO-2026-0001\",\n  \"remit_to_bank_last4\": \"2323\",\n  \"lines\": [\n    {\n      \"sku\": \"GLV-SUR-7\",\n      \"description\": \"Sterile surgical gloves, size 7, pair\",\n      \"quantity\": 50,\n      \"unit_price\": 1.32,\n      \"line_total\": 66.00\n    }\n  ],\n  \"subtotal\": 66.00,\n  \"taxes\": [\n    0.00\n  ],\n  \"total\": 66.00\n}"
+ },
+ "55f890c7652fff399165022d059c5a1c8f348ccb957056532d4ff1e92c7c2852": {
+  "input_tokens": 469,
+  "output_tokens": 208,
+  "text": "{\n  \"vendor_name\": \"UWHARRIE WOUND CARE\",\n  \"invoice_number\": \"V009-001994\",\n  \"invoice_date\": \"2026-09-18\",\n  \"po_number\": \"PO-2026-0043\",\n  \"remit_to_bank_last4\": \"2693\",\n  \"lines\": [\n    {\n      \"sku\": \"UND-PAD-150\",\n      \"description\": \"UNDERPADS 23X36 IN, CASE OF 150\",\n      \"quantity\": 17,\n      \"unit_price\": 36.76,\n      \"line_total\": 624.92\n    }\n  ],\n  \"subtotal\": 624.92,\n  \"taxes\": [\n    0.0\n  ],\n  \"total\": 624.92\n}"
+ },
+ "6a754b70b95e93158acc946dc4b17c27d59e5b948242641fd31473e51c5d6c59": {
+  "input_tokens": 493,
+  "output_tokens": 262,
+  "text": "{\n  \"vendor_name\": \"Blue Ridge Surgical Supply\",\n  \"invoice_number\": \"INV-02529\",\n  \"invoice_date\": \"2026-10-28\",\n  \"po_number\": \"PO-2026-0004\",\n  \"remit_to_bank_last4\": \"2323\",\n  \"lines\": [\n    {\n      \"sku\": \"IVC-20G-50\",\n      \"description\": \"IV catheter 20G, box of 50\",\n      \"quantity\": 25,\n      \"unit_price\": 69.49,\n      \"line_total\": 1737.25\n    },\n    {\n      \"sku\": \"TUB-OXY-7\",\n      \"description\": \"Oxygen tubing 7 ft, each\",\n      \"quantity\": 50,\n      \"unit_price\": 1.22,\n      \"line_total\": 61.00\n    }\n  ],\n  \"subtotal\": 1798.25,\n  \"taxes\": [\n    0.0\n  ],\n  \"total\": 1798.25\n}"
+ },
+ "6bd7c8e5b78e28c82705daf500439886c5de7cf6e8e55c1f27a83d4c61170c19": {
+  "input_tokens": 454,
+  "output_tokens": 194,
+  "text": "{\n  \"vendor_name\": \"Haw River Lab Supply\",\n  \"invoice_number\": \"2114\",\n  \"invoice_date\": \"2026-08-09\",\n  \"po_number\": \"PO-2026-0036\",\n  \"remit_to_bank_last4\": \"1584\",\n  \"lines\": [\n    {\n      \"sku\": \"SHR-CNT-5Q\",\n      \"description\": \"Sharps container 5 qt, each\",\n      \"quantity\": 500,\n      \"unit_price\": 7.36,\n      \"line_total\": 3680.00\n    }\n  ],\n  \"subtotal\": 3680.00,\n  \"taxes\": [\n    0.00\n  ],\n  \"total\": 3680.00\n}"
+ },
+ "6d6eb85864b73f92804512486b9923b8b74650b89b127529b5400ced3cdaf960": {
+  "input_tokens": 519,
+  "output_tokens": 323,
+  "text": "{\n  \"vendor_name\": \"YADKIN VALLEY CLINICAL SUPPLY\",\n  \"invoice_number\": \"V006-007620\",\n  \"invoice_date\": \"2026-09-06\",\n  \"po_number\": \"PO-2026-0027\",\n  \"remit_to_bank_last4\": \"5280\",\n  \"lines\": [\n    {\n      \"sku\": \"N95 RESPIRATORS, BOX OF 20 (MSK-N95-20)\",\n      \"description\": \"N95 RESPIRATORS, BOX OF 20 (MSK-N95-20)\",\n      \"quantity\": 50,\n      \"unit_price\": 25.19,\n      \"line_total\": 1259.50\n    },\n    {\n      \"sku\": \"FOLEY CATHETER 16FR, EACH (CTH-FOL-16)\",\n      \"description\": \"FOLEY CATHETER 16FR, EACH (CTH-FOL-16)\",\n      \"quantity\": 500,\n      \"unit_price\": 4.76,\n      \"line_total\": 2380.00\n    }\n  ],\n  \"subtotal\": 3639.50,\n  \"taxes\": [\n    0.00\n  ],\n  \"total\": 3639.50\n}"
+ },
+ "700d73787d2b10ecae3488875658a80dd6b6de992553302af6bf096fb800847c": {
+  "input_tokens": 514,
+  "output_tokens": 283,
+  "text": "{\n  \"vendor_name\": \"Blue Ridge Surgical Supply\",\n  \"invoice_number\": \"INV-02615\",\n  \"invoice_date\": \"2026-09-27\",\n  \"po_number\": \"PO-2026-0003\",\n  \"remit_to_bank_last4\": \"2323\",\n  \"lines\": [\n    {\n      \"sku\": \"NDL-25G-100\",\n      \"description\": \"Hypodermic needle 25G 1 in, box of 100\",\n      \"quantity\": 200,\n      \"unit_price\": 7.73,\n      \"line_total\": 1546.00\n    },\n    {\n      \"sku\": \"IVC-20G-50\",\n      \"description\": \"IV catheter 20G, box of 50\",\n      \"quantity\": 100,\n      \"unit_price\": 61.15,\n      \"line_total\": 6115.00\n    }\n  ],\n  \"subtotal\": 7661.00,\n  \"taxes\": [\n    0.00\n  ],\n  \"total\": 7661.00\n}"
+ },
+ "71fd33f9eafba250637ab497b366c93815a4e1a93e9ef30fa701cf8acbfc8805": {
+  "input_tokens": 586,
+  "output_tokens": 409,
+  "text": "{\n  \"vendor_name\": \"Palmetto Barrier Products\",\n  \"invoice_number\": \"INV-05426\",\n  \"invoice_date\": \"2026-09-05\",\n  \"po_number\": \"PO-2026-0017\",\n  \"remit_to_bank_last4\": \"1107\",\n  \"lines\": [\n    {\n      \"sku\": \"SHR-CNT-1Q\",\n      \"description\": \"Sharps container 1 qt, each\",\n      \"quantity\": 250,\n      \"unit_price\": 2.73,\n      \"line_total\": 682.50\n    },\n    {\n      \"sku\": \"UND-PAD-150\",\n      \"description\": \"Underpads 23x36 in, case of 150\",\n      \"quantity\": 200,\n      \"unit_price\": 40.12,\n      \"line_total\": 8024.00\n    },\n    {\n      \"sku\": \"SAL-FLU-10\",\n      \"description\": \"Saline flush syringe 10 mL, box of 30\",\n      \"quantity\": 25,\n      \"unit_price\": 13.02,\n      \"line_total\": 325.50\n    },\n    {\n      \"sku\": \"GLV-NIT-M\",\n      \"description\": \"Nitrile exam gloves, medium, box of 100\",\n      \"quantity\": 20,\n      \"unit_price\": 8.82,\n      \"line_total\": 176.40\n    }\n  ],\n  \"subtotal\": 9208.40,\n  \"taxes\": [\n    0.0\n  ],\n  \"total\": 9208.40\n}"
+ },
+ "74e4ececc5908aae8da7c4ad9d53b9aac7fc05f844cf774ab54faf9711b33598": {
+  "input_tokens": 639,
+  "output_tokens": 340,
+  "text": "{\n  \"vendor_name\": \"Palmetto Barrier Products\",\n  \"invoice_number\": \"INV-05439\",\n  \"invoice_date\": \"2026-11-15\",\n  \"po_number\": \"PO-2026-0020\",\n  \"remit_to_bank_last4\": \"1107\",\n  \"lines\": [\n    {\n      \"sku\": \"UND-PAD-150\",\n      \"description\": \"Underpads 23x36 in, case of 150\",\n      \"quantity\": 40,\n      \"unit_price\": 40.12,\n      \"line_total\": 1604.80\n    },\n    {\n      \"sku\": \"SAL-FLU-10\",\n      \"description\": \"Saline flush syringe 10 mL, box of 30\",\n      \"quantity\": 100,\n      \"unit_price\": 13.02,\n      \"line_total\": 1302.00\n    },\n    {\n      \"sku\": \"SHR-CNT-1Q\",\n      \"description\": \"Sharps container 1 qt, each\",\n      \"quantity\": 25,\n      \"unit_price\": 2.73,\n      \"line_total\": 68.25\n    }\n  ],\n  \"subtotal\": 3063.87,\n  \"taxes\": [\n    0.0\n  ],\n  \"total\": 3063.87\n}"
+ },
+ "7e1231f6d2b794d29e96f786628d832eac5f232c9338155ab94e3cd875d9a5d1": {
+  "input_tokens": 559,
+  "output_tokens": 201,
+  "text": "{\n  \"vendor_name\": \"Haw River Lab Supply\",\n  \"invoice_number\": \"2035\",\n  \"invoice_date\": \"2026-10-14\",\n  \"po_number\": \"PO-2026-0039\",\n  \"remit_to_bank_last4\": \"1584\",\n  \"lines\": [\n    {\n      \"sku\": \"SYR-3ML-100\",\n      \"description\": \"Syringe 3 mL luer lock, box of 100\",\n      \"quantity\": 10,\n      \"unit_price\": 15.57,\n      \"line_total\": 155.70\n    }\n  ],\n  \"subtotal\": 155.70,\n  \"taxes\": [\n    0.0\n  ],\n  \"total\": 257.19\n}"
+ },
+ "82042f3287ceb110b2503557fa2e6bb97d2657ce62de05e24f34676246a2b3e2": {
+  "input_tokens": 518,
+  "output_tokens": 284,
+  "text": "{\n  \"vendor_name\": \"Crystal Coast Infusion Products\",\n  \"invoice_number\": \"INV-01557\",\n  \"invoice_date\": \"2026-09-09\",\n  \"po_number\": \"PO-2026-0047\",\n  \"remit_to_bank_last4\": \"9792\",\n  \"lines\": [\n    {\n      \"sku\": \"NDL-25G-100\",\n      \"description\": \"Hypodermic needle 25G 1 in, box of 100\",\n      \"quantity\": 200,\n      \"unit_price\": 8.01,\n      \"line_total\": 1602.00\n    },\n    {\n      \"sku\": \"SPC-CUP-100\",\n      \"description\": \"Specimen cups 4 oz, sterile, case of 100\",\n      \"quantity\": 200,\n      \"unit_price\": 16.63,\n      \"line_total\": 3326.00\n    }\n  ],\n  \"subtotal\": 4928.00,\n  \"taxes\": [\n    0.0\n  ],\n  \"total\": 4928.00\n}"
+ },
+ "8218a5f2d5cfb19b34f24d98f5ea933ebdeb422e7673aacf72a6f0fd51e3011e": {
+  "input_tokens": 482,
+  "output_tokens": 201,
+  "text": "{\n  \"vendor_name\": \"Haw River Lab Supply\",\n  \"invoice_number\": \"2035\",\n  \"invoice_date\": \"2026-10-14\",\n  \"po_number\": \"PO-2026-0039\",\n  \"remit_to_bank_last4\": \"1584\",\n  \"lines\": [\n    {\n      \"sku\": \"SYR-3ML-100\",\n      \"description\": \"Syringe 3 mL luer lock, box of 100\",\n      \"quantity\": 10,\n      \"unit_price\": 15.57,\n      \"line_total\": 155.70\n    }\n  ],\n  \"subtotal\": 155.70,\n  \"taxes\": [\n    0.0\n  ],\n  \"total\": 257.19\n}"
+ },
+ "845d5103c299f89160840b8431800a59cfa287009069dbd56281a42cdf603554": {
+  "input_tokens": 469,
+  "output_tokens": 193,
+  "text": "{\n  \"vendor_name\": \"YADKIN VALLEY CLINICAL SUPPLY\",\n  \"invoice_number\": \"V006-007560\",\n  \"invoice_date\": \"2026-08-15\",\n  \"po_number\": null,\n  \"remit_to_bank_last4\": null,\n  \"lines\": [\n    {\n      \"sku\": null,\n      \"description\": \"HYDROCOLLOID DRESSING 4X4 IN, BOX OF 10 (WND-HYD-4)\",\n      \"quantity\": 20,\n      \"unit_price\": 27.57,\n      \"line_total\": 551.40\n    }\n  ],\n  \"subtotal\": 551.40,\n  \"taxes\": [\n    ],\n  \"total\": 551.40\n}"
+ },
+ "84b6c4f5cd344f239ac72bba95a2e8c9fb4deb98b6dc3c79eca48c26e51c51fc": {
+  "input_tokens": 531,
+  "output_tokens": 295,
+  "text": "{\n  \"vendor_name\": \"TIDEWATER DIAGNOSTICS\",\n  \"invoice_number\": \"V003-004199\",\n  \"invoice_date\": \"2026-09-05\",\n  \"po_number\": \"PO-2026-0012\",\n  \"remit_to_bank_last4\": \"3164\",\n  \"lines\": [\n    {\n      \"sku\": \"GZE-4X4-200\",\n      \"description\": \"GAUZE SPONGES 4X4 IN, 12-PLY, PACK OF 200\",\n      \"quantity\": 40,\n      \"unit_price\": 6.52,\n      \"line_total\": 260.80\n    },\n    {\n      \"sku\": \"UND-PAD-150\",\n      \"description\": \"UNDERPADS 23X36 IN, CASE OF 150\",\n      \"quantity\": 200,\n      \"unit_price\": 36.89,\n      \"line_total\": 7378.00\n    }\n  ],\n  \"subtotal\": 7638.80,\n  \"taxes\": [\n    0.00\n  ],\n  \"total\": 7638.80\n}"
+ },
+ "87d369f8d2681e1e4bd4cd2f8d1f79b0310732dbf45dda8fb67b2af22e60c92b": {
+  "input_tokens": 501,
+  "output_tokens": 270,
+  "text": "{\n  \"vendor_name\": \"UWHARRIE WOUND CARE\",\n  \"invoice_number\": \"V009-001924\",\n  \"invoice_date\": \"2026-10-09\",\n  \"po_number\": \"PO-2026-0044\",\n  \"remit_to_bank_last4\": \"2693\",\n  \"lines\": [\n    {\n      \"sku\": \"SHR-CNT-1Q\",\n      \"description\": \"SHARPS CONTAINER 1 QT, EACH\",\n      \"quantity\": 250,\n      \"unit_price\": 2.50,\n      \"line_total\": 625.00\n    },\n    {\n      \"sku\": \"IVS-PRI-50\",\n      \"description\": \"IV PRIMARY ADMINISTRATION SET, CASE OF 50\",\n      \"quantity\": 16,\n      \"unit_price\": 92.39,\n      \"line_total\": 1478.24\n    }\n  ],\n  \"subtotal\": 2103.24,\n  \"taxes\": [\n    0.00\n  ],\n  \"total\": 2103.24\n}"
+ },
+ "8b5028a852886a95e2c4a2119cb1c30252a47276a87df8646c9648af0f4afc9c": {
+  "input_tokens": 593,
+  "output_tokens": 421,
+  "text": "{\n  \"vendor_name\": \"UWHARRIE WOUND CARE\",\n  \"invoice_number\": \"003959\",\n  \"invoice_date\": \"2026-08-13\",\n  \"po_number\": \"PO-2026-0041\",\n  \"remit_to_bank_last4\": \"2693\",\n  \"lines\": [\n    {\n      \"sku\": \"IVS-PRI-50\",\n      \"description\": \"IV PRIMARY ADMINISTRATION SET, CASE OF 50\",\n      \"quantity\": 10,\n      \"unit_price\": 92.39,\n      \"line_total\": 923.90\n    },\n    {\n      \"sku\": \"UND-PAD-150\",\n      \"description\": \"UNDERPADS 23X36 IN, CASE OF 150\",\n      \"quantity\": 100,\n      \"unit_price\": 36.76,\n      \"line_total\": 3676.00\n    },\n    {\n      \"sku\": \"IVC-20G-50\",\n      \"description\": \"IV CATHETER 20G, BOX OF 50\",\n      \"quantity\": 10,\n      \"unit_price\": 60.15,\n      \"line_total\": 601.50\n    },\n    {\n      \"sku\": \"ECG-ELC-600\",\n      \"description\": \"ECG ELECTRODES, CASE OF 600\",\n      \"quantity\": 200,\n      \"unit_price\": 43.31,\n      \"line_total\": 8662.00\n    }\n  ],\n  \"subtotal\": 13863.40,\n  \"taxes\": [\n    0.00\n  ],\n  \"total\": 13863.40\n}"
+ },
+ "8cb3aabdbac08536cd6640f445923b280a86e7367a2d7faeef69263b5ffef74d": {
+  "input_tokens": 552,
+  "output_tokens": 328,
+  "text": "{\n  \"vendor_name\": \"Outer Banks Respiratory\",\n  \"invoice_number\": \"INV-07023\",\n  \"invoice_date\": \"2026-10-19\",\n  \"po_number\": \"PO-2026-0034\",\n  \"remit_to_bank_last4\": null,\n  \"lines\": [\n    {\n      \"sku\": \"GZE-4X4-200\",\n      \"description\": \"Gauze sponges 4x4 in, 12-ply, pack of 200\",\n      \"quantity\": 25,\n      \"unit_price\": 7.98,\n      \"line_total\": 199.5\n    },\n    {\n      \"sku\": \"CTH-FOL-16\",\n      \"description\": \"Foley catheter 16Fr, each\",\n      \"quantity\": 500,\n      \"unit_price\": 5.07,\n      \"line_total\": 2535\n    },\n    {\n      \"sku\": \"SHR-CNT-1Q\",\n      \"description\": \"Sharps container 1 qt, each\",\n      \"quantity\": 500,\n      \"unit_price\": 2.8,\n      \"line_total\": 1400\n    }\n  ],\n  \"subtotal\": 4134.5,\n  \"taxes\": [\n    0\n  ],\n  \"total\": 4134.5\n}"
+ },
+ "8d8a51fdbeb292aee74ba89c76171e2609675887d438b3a954473ce65a86d4c2": {
+  "input_tokens": 576,
+  "output_tokens": 409,
+  "text": "{\n  \"vendor_name\": \"Haw River Lab Supply\",\n  \"invoice_number\": \"2122\",\n  \"invoice_date\": \"2026-09-10\",\n  \"po_number\": \"PO-2026-0037\",\n  \"remit_to_bank_last4\": \"1584\",\n  \"lines\": [\n    {\n      \"sku\": \"GLV-NIT-S\",\n      \"description\": \"Nitrile exam gloves, small, box of 100\",\n      \"quantity\": 25,\n      \"unit_price\": 8.96,\n      \"line_total\": 224.00\n    },\n    {\n      \"sku\": \"SYR-10ML-100\",\n      \"description\": \"Syringe 10 mL luer lock, box of 100\",\n      \"quantity\": 25,\n      \"unit_price\": 19.51,\n      \"line_total\": 487.75\n    },\n    {\n      \"sku\": \"GWN-ISO-L\",\n      \"description\": \"Isolation gown, level 2, large\",\n      \"quantity\": 25,\n      \"unit_price\": 2.29,\n      \"line_total\": 57.25\n    },\n    {\n      \"sku\": \"SYR-3ML-100\",\n      \"description\": \"Syringe 3 mL luer lock, box of 100\",\n      \"quantity\": 250,\n      \"unit_price\": 15.57,\n      \"line_total\": 3892.50\n    }\n  ],\n  \"subtotal\": 4661.50,\n  \"taxes\": [\n    0.00\n  ],\n  \"total\": 4661.50\n}"
+ },
+ "8e2b1ed86ac11ddb7bcb94e789506153ee125ac99b0bc3d10f9f188d8d7e18d7": {
+  "input_tokens": 518,
+  "output_tokens": 279,
+  "text": "{\n  \"vendor_name\": \"YADKIN VALLEY CLINICAL SUPPLY\",\n  \"invoice_number\": \"V006-007599\",\n  \"invoice_date\": \"2026-08-18\",\n  \"po_number\": \"PO-2026-0026\",\n  \"remit_to_bank_last4\": \"5119\",\n  \"lines\": [\n    {\n      \"sku\": \"ECG-ELC-600\",\n      \"description\": \"ECG ELECTRODES, CASE OF 600\",\n      \"quantity\": 10,\n      \"unit_price\": 45.53,\n      \"line_total\": 455.30\n    },\n    {\n      \"sku\": \"MSK-N95-20\",\n      \"description\": \"N95 RESPIRATORS, BOX OF 20\",\n      \"quantity\": 10,\n      \"unit_price\": 25.19,\n      \"line_total\": 251.90\n    }\n  ],\n  \"subtotal\": 707.20,\n  \"taxes\": [\n    0.00\n  ],\n  \"total\": 707.20\n}"
+ },
+ "8e78284a19145a003d7bde889464ad25d4ab1b1c8ab26d5229761e55b80f7fc4": {
+  "input_tokens": 453,
+  "output_tokens": 195,
+  "text": "{\n  \"vendor_name\": \"Crystal Coast Infusion Products\",\n  \"invoice_number\": \"INV-01660\",\n  \"invoice_date\": \"2026-11-11\",\n  \"po_number\": \"PO-2026-0050\",\n  \"remit_to_bank_last4\": \"9792\",\n  \"lines\": [\n    {\n      \"sku\": \"CTH-FOL-16\",\n      \"description\": \"Foley catheter 16Fr, each\",\n      \"quantity\": 200,\n      \"unit_price\": 4.77,\n      \"line_total\": 954.00\n    }\n  ],\n  \"subtotal\": 954.00,\n  \"taxes\": [\n    0.00\n  ],\n  \"total\": 954.00\n}"
+ },
+ "9185db54f9a8f1f6bc2340e177c6a3b0014cb332546ba2b1600ee0617f89f800": {
+  "input_tokens": 536,
+  "output_tokens": 199,
+  "text": "{\n  \"vendor_name\": \"Crystal Coast Infusion Products\",\n  \"invoice_number\": \"INV-01562\",\n  \"invoice_date\": \"2026-10-11\",\n  \"po_number\": \"PO-2026-0049\",\n  \"remit_to_bank_last4\": \"9792\",\n  \"lines\": [\n    {\n      \"sku\": \"SPC-CUP-100\",\n      \"description\": \"Specimen cups 4 oz, sterile, case of 100\",\n      \"quantity\": 10,\n      \"unit_price\": 16.63,\n      \"line_total\": 166.30\n    }\n  ],\n  \"subtotal\": 166.30,\n  \"taxes\": [\n    0.0\n  ],\n  \"total\": 184.30\n}"
+ },
+ "927f9683ce09a1b66802015bb1458481b5b2768fa26fddee1577caa343137053": {
+  "input_tokens": 554,
+  "output_tokens": 201,
+  "text": "{\n  \"vendor_name\": \"Palmetto Barrier Products\",\n  \"invoice_number\": \"INV-05464\",\n  \"invoice_date\": \"2026-10-04\",\n  \"po_number\": \"PO-2026-0018\",\n  \"remit_to_bank_last4\": \"1107\",\n  \"lines\": [\n    {\n      \"sku\": \"UND-PAD-150\",\n      \"description\": \"Underpads 23x36 in, case of 150\",\n      \"quantity\": 10,\n      \"unit_price\": 40.12,\n      \"line_total\": 401.20\n    }\n  ],\n  \"subtotal\": 563.10,\n  \"taxes\": [\n    0.0\n  ],\n  \"total\": 563.10\n}"
+ },
+ "9c83dbb35a508a23c9b9eddc5354b07c4560be667c8e414aa3907267e5233882": {
+  "input_tokens": 482,
+  "output_tokens": 205,
+  "text": "{\n  \"vendor_name\": \"YADKIN VALLEY CLINICAL SUPPLY\",\n  \"invoice_number\": \"V006-007533\",\n  \"invoice_date\": \"2026-11-21\",\n  \"po_number\": \"PO-2026-0030\",\n  \"remit_to_bank_last4\": \"5280\",\n  \"lines\": [\n    {\n      \"sku\": \"ECG-ELC-600\",\n      \"description\": \"ECG ELECTRODES, CASE OF 600\",\n      \"quantity\": 25,\n      \"unit_price\": 45.53,\n      \"line_total\": 1138.25\n    }\n  ],\n  \"subtotal\": 1138.25,\n  \"taxes\": [\n    ],\n  \"total\": 1238.25\n}"
+ },
+ "a4104163ea5393808df4aa9ec6b81bc3ce82b351da4b97b415c1189e8164f649": {
+  "input_tokens": 488,
+  "output_tokens": 201,
+  "text": "{\n  \"vendor_name\": \"Sandhills Sterile Packaging\",\n  \"invoice_number\": \"6734\",\n  \"invoice_date\": \"2026-09-27\",\n  \"po_number\": \"PO-2026-0023\",\n  \"remit_to_bank_last4\": \"3761\",\n  \"lines\": [\n    {\n      \"sku\": \"MSK-SUR-50\",\n      \"description\": \"Surgical face masks, level 2, box of 50\",\n      \"quantity\": 200,\n      \"unit_price\": 10.88,\n      \"line_total\": 2176.00\n    }\n  ],\n  \"subtotal\": 2176.00,\n  \"taxes\": [\n    0.0\n  ],\n  \"total\": 2176.00\n}"
+ },
+ "a5d0c3e0262a0c77783f235cf5efb45340e6a717bb2925050d50e78ca6ae590b": {
+  "input_tokens": 615,
+  "output_tokens": 203,
+  "text": "{\n    \"vendor_name\": \"Haw River Lab Supply\",\n    \"invoice_number\": \"null\",\n    \"invoice_date\": \"2026-09-29\",\n    \"po_number\": \"PO-2026-0038\",\n    \"remit_to_bank_last4\": \"1584\",\n    \"lines\": [\n        {\n            \"sku\": \"SYR-10ML-100\",\n            \"description\": \"Syringe 10 mL luer lock, box of 100\",\n            \"quantity\": 100,\n            \"unit_price\": 19.51,\n            \"line_total\": 1951.00\n        }\n    ],\n    \"subtotal\": 1951.00,\n    \"taxes\": [\n        0.0\n    ],\n    \"total\": 1951.00\n}"
+ },
+ "a9ca0261ce5a3bace319eae778cf266cfaf77ad06bc869b24fa90e25e1371d60": {
+  "input_tokens": 472,
+  "output_tokens": 210,
+  "text": "{\n  \"vendor_name\": \"Crystal Coast Infusion Products\",\n  \"invoice_number\": \"INV-01609\",\n  \"invoice_date\": \"2026-11-08\",\n  \"po_number\": \"PO-2026-0050\",\n  \"remit_to_bank_last4\": \"9792\",\n  \"lines\": [\n    {\n      \"sku\": \"NDL-25G-100\",\n      \"description\": \"Hypodermic needle 25G 1 in, box of 100\",\n      \"quantity\": 200,\n      \"unit_price\": 8.01,\n      \"line_total\": 1602.00\n    }\n  ],\n  \"subtotal\": 1602.00,\n  \"taxes\": [\n    0.0\n  ],\n  \"total\": 1602.00\n}"
+ },
+ "acecc25192b3826e30ee401e0920ead70116937b88781a4826faa9c605f5d751": {
+  "input_tokens": 520,
+  "output_tokens": 287,
+  "text": "{\n  \"vendor_name\": \"UWHARRIE WOUND CARE\",\n  \"invoice_number\": \"V009-001972\",\n  \"invoice_date\": \"2026-09-25\",\n  \"po_number\": \"PO-2026-0043\",\n  \"remit_to_bank_last4\": \"2693\",\n  \"lines\": [\n    {\n      \"sku\": \"ECG-ELC-600\",\n      \"description\": \"ECG ELECTRODES, CASE OF 600\",\n      \"quantity\": 8,\n      \"unit_price\": 43.31,\n      \"line_total\": 346.48\n    },\n    {\n      \"sku\": \"GZE-4X4-200\",\n      \"description\": \"GAUZE SPONGES 4X4 IN, 12-PLY, PACK OF 200\",\n      \"quantity\": 500,\n      \"unit_price\": 6.5,\n      \"line_total\": 3250.0\n    }\n  ],\n  \"subtotal\": 3596.48,\n  \"taxes\": [\n    0.0\n  ],\n  \"total\": 3596.48\n}"
+ },
+ "ae189a60c5c245e8a009db9a6a0ccaa6aaf2b1e1539af0485d446f25526958c2": {
+  "input_tokens": 454,
+  "output_tokens": 190,
+  "text": "{\n  \"vendor_name\": \"Haw River Lab Supply\",\n  \"invoice_number\": \"null\",\n  \"invoice_date\": \"2026-10-23\",\n  \"po_number\": \"PO-2026-0039\",\n  \"remit_to_bank_last4\": \"1584\",\n  \"lines\": [\n    {\n      \"sku\": \"SHR-CNT-5Q\",\n      \"description\": \"Sharps container 5 qt, each\",\n      \"quantity\": 250,\n      \"unit_price\": 8.04,\n      \"line_total\": 2010.00\n    }\n  ],\n  \"subtotal\": 2010.00,\n  \"taxes\": [\n    0.0\n  ],\n  \"total\": 2010.00\n}"
+ },
+ "b374fee6b7b5d510395448f4e21380b10bb03a5adf4c0acf74424fa1e54c34bb": {
+  "input_tokens": 448,
+  "output_tokens": 189,
+  "text": "{\n  \"vendor_name\": \"Crystal Coast Infusion Products\",\n  \"invoice_number\": \"INV-01638\",\n  \"invoice_date\": \"2026-08-24\",\n  \"po_number\": \"PO-2026-0046\",\n  \"remit_to_bank_last4\": \"9792\",\n  \"lines\": [\n    {\n      \"sku\": \"BLS-PRS-1\",\n      \"description\": \"Blood pressure cuff adult, reusable\",\n      \"quantity\": 10,\n      \"unit_price\": 15.11,\n      \"line_total\": 151.10\n    }\n  ],\n  \"subtotal\": 151.10,\n  \"taxes\": [\n    0.0\n  ],\n  \"total\": 151.10\n}"
+ },
+ "b9a02608f0cd35ae2790f0b1356d52e960a55f3524180f3bb1e420fc97e8baba": {
+  "input_tokens": 480,
+  "output_tokens": 213,
+  "text": "{\n  \"vendor_name\": \"TIDEWATER DIAGNOSTICS\",\n  \"invoice_number\": \"V003-004237\",\n  \"invoice_date\": \"2026-10-19\",\n  \"po_number\": \"PO-2026-0014\",\n  \"remit_to_bank_last4\": \"3164\",\n  \"lines\": [\n    {\n      \"sku\": \"UND-PAD-150\",\n      \"description\": \"UNDERPADS 23X36 IN, CASE OF 150\",\n      \"quantity\": 100,\n      \"unit_price\": 36.89,\n      \"line_total\": 3689.00\n    }\n  ],\n  \"subtotal\": 3689.00,\n  \"taxes\": [\n    0.00\n  ],\n  \"total\": 3689.00\n}"
+ },
+ "bc06445d85e8f0c1d315dd907687e9971b901bc49ba6147447d64724ee88e697": {
+  "input_tokens": 626,
+  "output_tokens": 448,
+  "text": "{\n  \"vendor_name\": \"TIDEWATER DIAGNOSTICS\",\n  \"invoice_number\": \"001955\",\n  \"invoice_date\": \"2026-08-19\",\n  \"po_number\": \"PO-2026-0011\",\n  \"remit_to_bank_last4\": \"3164\",\n  \"lines\": [\n    {\n      \"sku\": \"MSK-N95-20\",\n      \"description\": \"N95 RESPIRATORS, BOX OF 20\",\n      \"quantity\": 500,\n      \"unit_price\": 24.05,\n      \"line_total\": 12025.00\n    },\n    {\n      \"sku\": \"WND-HYD-4\",\n      \"description\": \"HYDROCOLLOID DRESSING 4X4 IN, BOX OF 10\",\n      \"quantity\": 500,\n      \"unit_price\": 26.32,\n      \"line_total\": 13160.00\n    },\n    {\n      \"sku\": \"GZE-4X4-200\",\n      \"description\": \"GAUZE SPONGES 4X4 IN, 12-PLY, PACK OF 200\",\n      \"quantity\": 250,\n      \"unit_price\": 6.52,\n      \"line_total\": 1630.00\n    },\n    {\n      \"sku\": \"SPC-CUP-100\",\n      \"description\": \"SPECIMEN CUPS 4 OZ, STERILE, CASE OF 100\",\n      \"quantity\": 10,\n      \"unit_price\": 15.84,\n      \"line_total\": 158.40\n    }\n  ],\n  \"subtotal\": 26973.40,\n  \"taxes\": [\n    0.00\n  ],\n  \"total\": 26973.40\n}"
+ },
+ "c13e0f5fdf941226bb825be2d55a08e2060f7f69654738ffa388436b935893b3": {
+  "input_tokens": 443,
+  "output_tokens": 185,
+  "text": "{\n  \"vendor_name\": \"Haw River Lab Supply\",\n  \"invoice_number\": \"2110\",\n  \"invoice_date\": \"2026-09-22\",\n  \"po_number\": \"PO-2026-0038\",\n  \"remit_to_bank_last4\": \"1584\",\n  \"lines\": [\n    {\n      \"sku\": \"GWN-ISO-L\",\n      \"description\": \"Isolation gown, level 2, large\",\n      \"quantity\": 18,\n      \"unit_price\": 2.29,\n      \"line_total\": 41.22\n    }\n  ],\n  \"subtotal\": 41.22,\n  \"taxes\": [\n    0.0\n  ],\n  \"total\": 41.22\n}"
+ },
+ "ce88aeb523f67dd85fe2bf1b63d4506b7af667305ecf80afb95e1f876d8e1387": {
+  "input_tokens": 443,
+  "output_tokens": 180,
+  "text": "{\n  \"vendor_name\": \"Catawba Medical Products\",\n  \"invoice_number\": \"6817\",\n  \"invoice_date\": \"2026-10-11\",\n  \"po_number\": \"PO-2026-0009\",\n  \"remit_to_bank_last4\": \"2439\",\n  \"lines\": [\n    {\n      \"sku\": \"ALC-PAD-200\",\n      \"description\": \"Alcohol prep pads, box of 200\",\n      \"quantity\": 20,\n      \"unit_price\": 3.24,\n      \"line_total\": 64.8\n    }\n  ],\n  \"subtotal\": 64.8,\n  \"taxes\": [],\n  \"total\": 64.8\n}"
+ },
+ "dae08ab3ae36e5c2251428b339f011772bfabba5fde9978ea8e09fab1311ed90": {
+  "input_tokens": 541,
+  "output_tokens": 342,
+  "text": "{\n  \"vendor_name\": \"UWHARRIE WOUND CARE\",\n  \"invoice_number\": \"V009-001950\",\n  \"invoice_date\": \"2026-11-12\",\n  \"po_number\": \"PO-2026-0045\",\n  \"remit_to_bank_last4\": \"2693\",\n  \"lines\": [\n    {\n      \"sku\": \"SHR-CNT-1Q\",\n      \"description\": \"SHARPS CONTAINER 1 QT, EACH\",\n      \"quantity\": 28,\n      \"unit_price\": 2.50,\n      \"line_total\": 70.00\n    },\n    {\n      \"sku\": \"IVS-PRI-50\",\n      \"description\": \"IV PRIMARY ADMINISTRATION SET, CASE OF 50\",\n      \"quantity\": 25,\n      \"unit_price\": 92.39,\n      \"line_total\": 2309.75\n    },\n    {\n      \"sku\": \"IVC-20G-50\",\n      \"description\": \"IV CATHETER 20G, BOX OF 50\",\n      \"quantity\": 40,\n      \"unit_price\": 60.15,\n      \"line_total\": 2406.00\n    }\n  ],\n  \"subtotal\": 4785.75,\n  \"taxes\": [\n    0.00\n  ],\n  \"total\": 4785.75\n}"
+ },
+ "deae08dfa767a3cf6657fa00145121ac6bb124f454c7a80578abdcc3ade9428f": {
+  "input_tokens": 525,
+  "output_tokens": 289,
+  "text": "{\n  \"vendor_name\": \"TIDEWATER DIAGNOSTICS\",\n  \"invoice_number\": \"V003-004134\",\n  \"invoice_date\": \"2026-11-08\",\n  \"po_number\": \"PO-2026-0015\",\n  \"remit_to_bank_last4\": \"3164\",\n  \"lines\": [\n    {\n      \"sku\": \"SPC-CUP-100\",\n      \"description\": \"SPECIMEN CUPS 4 OZ, STERILE, CASE OF 100\",\n      \"quantity\": 100,\n      \"unit_price\": 15.84,\n      \"line_total\": 1584.00\n    },\n    {\n      \"sku\": \"MSK-N95-20\",\n      \"description\": \"N95 RESPIRATORS, BOX OF 20\",\n      \"quantity\": 200,\n      \"unit_price\": 24.05,\n      \"line_total\": 4810.00\n    }\n  ],\n  \"subtotal\": 6394.00,\n  \"taxes\": [\n    0.00\n  ],\n  \"total\": 6394.00\n}"
+ },
+ "e1a61d611ee14c9105504035bf284786a87728da06b7a4ff70af324bffc59f5b": {
+  "input_tokens": 459,
+  "output_tokens": 200,
+  "text": "{\n  \"vendor_name\": \"Crystal Coast Infusion Products\",\n  \"invoice_number\": \"INV-01562\",\n  \"invoice_date\": \"2026-10-11\",\n  \"po_number\": \"PO-2026-0049\",\n  \"remit_to_bank_last4\": \"9792\",\n  \"lines\": [\n    {\n      \"sku\": \"SPC-CUP-100\",\n      \"description\": \"Specimen cups 4 oz, sterile, case of 100\",\n      \"quantity\": 10,\n      \"unit_price\": 16.63,\n      \"line_total\": 166.30\n    }\n  ],\n  \"subtotal\": 166.30,\n  \"taxes\": [\n    0.0\n  ],\n  \"total\": 184.30\n}"
+ },
+ "ebeb0e9e4cbf219ee0d68ff757a47b131ec28e9069af89368e00d676595a5f76": {
+  "input_tokens": 488,
+  "output_tokens": 201,
+  "text": "{\n  \"vendor_name\": \"Palmetto Barrier Products\",\n  \"invoice_number\": \"INV-05464\",\n  \"invoice_date\": \"2026-10-04\",\n  \"po_number\": \"PO-2026-0018\",\n  \"remit_to_bank_last4\": \"1107\",\n  \"lines\": [\n    {\n      \"sku\": \"UND-PAD-150\",\n      \"description\": \"Underpads 23x36 in, case of 150\",\n      \"quantity\": 10,\n      \"unit_price\": 40.12,\n      \"line_total\": 401.20\n    }\n  ],\n  \"subtotal\": 563.10,\n  \"taxes\": [\n    0.0\n  ],\n  \"total\": 563.10\n}"
+ },
+ "ec921c1ddb9848f8779f9e340e1b6fbc12fdc0c7421c1ac03c7988593cff69c6": {
+  "input_tokens": 499,
+  "output_tokens": 260,
+  "text": "{\n  \"vendor_name\": \"Outer Banks Respiratory\",\n  \"invoice_number\": \"INV-07108\",\n  \"invoice_date\": \"2026-11-17\",\n  \"po_number\": \"PO-2026-0035\",\n  \"remit_to_bank_last4\": null,\n  \"lines\": [\n    {\n      \"sku\": \"MSK-SUR-50\",\n      \"description\": \"Surgical face masks, level 2, box of 50\",\n      \"quantity\": 250,\n      \"unit_price\": 12.08,\n      \"line_total\": 3020.00\n    },\n    {\n      \"sku\": \"GWN-ISO-L\",\n      \"description\": \"Isolation gown, level 2, large\",\n      \"quantity\": 25,\n      \"unit_price\": 2.32,\n      \"line_total\": 58.00\n    }\n  ],\n  \"subtotal\": 3078.00,\n  \"taxes\": [\n    0.00\n  ],\n  \"total\": 3078.00\n}"
+ },
+ "f22bf9b32c6bf5cf28721c59bec8ff649ab6fb85c6e6bd38a144455030177229": {
+  "input_tokens": 496,
+  "output_tokens": 272,
+  "text": "{\n  \"vendor_name\": \"Catawba Medical Products\",\n  \"invoice_number\": \"6714\",\n  \"invoice_date\": \"2026-09-27\",\n  \"po_number\": \"PO-2026-0008\",\n  \"remit_to_bank_last4\": \"2439\",\n  \"lines\": [\n    {\n      \"sku\": \"GLV-NIT-L\",\n      \"description\": \"Nitrile exam gloves, large, box of 100\",\n      \"quantity\": 20,\n      \"unit_price\": 9.05,\n      \"line_total\": 181.00\n    },\n    {\n      \"sku\": \"SYR-3ML-100\",\n      \"description\": \"Syringe 3 mL luer lock, box of 100\",\n      \"quantity\": 250,\n      \"unit_price\": 15.27,\n      \"line_total\": 3817.50\n    }\n  ],\n  \"subtotal\": 3998.50,\n  \"taxes\": [\n    0.0\n  ],\n  \"total\": 3998.50\n}"
+ },
+ "f915c455a37efa46a6cf43f2e827311d9cb1780ea5c5a0ceab126a264a272bb1": {
+  "input_tokens": 488,
+  "output_tokens": 260,
+  "text": "{\n  \"vendor_name\": \"Sandhills Sterile Packaging\",\n  \"invoice_number\": \"6720\",\n  \"invoice_date\": \"2026-09-05\",\n  \"po_number\": \"PO-2026-0022\",\n  \"remit_to_bank_last4\": \"3761\",\n  \"lines\": [\n    {\n      \"sku\": \"WND-FOM-4\",\n      \"description\": \"Foam wound dressing 4x4 in, box of 10\",\n      \"quantity\": 56,\n      \"unit_price\": 30.59,\n      \"line_total\": 1713.04\n    },\n    {\n      \"sku\": \"BLS-PRS-1\",\n      \"description\": \"Blood pressure cuff adult, reusable\",\n      \"quantity\": 25,\n      \"unit_price\": 14.47,\n      \"line_total\": 361.75\n    }\n  ],\n  \"subtotal\": 2074.79,\n  \"taxes\": [\n    0.0\n  ],\n  \"total\": 2174.79\n}"
+ }
+}

@@ -54,6 +54,7 @@ infra/      Terraform (later, not part of the 5-day build)
 - `uv run python tasks.py judge` judge golden freight/price exceptions against contracts (needs Ollama)
 - `uv run python tasks.py run-all` process every invoice in `data/invoices/`
 - `uv run python tasks.py test` ruff + pytest
+- `uv run python tasks.py replay` replayed extraction eval used by CI (fails below the accuracy floor)
 - `uv run python tasks.py eval` run the eval harness, write `evals/report.md`
 
 ## Conventions
