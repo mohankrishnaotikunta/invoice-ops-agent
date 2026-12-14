@@ -216,9 +216,10 @@ Caveats, stated plainly:
 - **Contract citations** were invalid in the first reports (the eval database had no contract
   clauses loaded; fixed, and `tasks.py eval` now loads them and refuses to run without them).
   With the fix, Sonnet cited a retrieved clause on 6 of 7 findings and every citation was real.
-- **The public-source accuracy numbers come from the first Claude run, which was cut short** by
-  the spending limit: all 60 MIDD documents and 14 of the 30 degraded FATURA images have no
-  Claude result. A second attempt was refused ("credit balance is too low"), so they stay open.
+- **The public-source Claude numbers come from three runs.** The first was cut short by the
+  spending limit, and a second was refused ("credit balance is too low"). A third run read the
+  missing 60 MIDD documents and 14 degraded FATURA images. Claude extracted 48.3% of MIDD (the
+  rest went to review, none with a wrong unflagged total) and 13.3% of degraded FATURA.
 - Claude reads the Kaggle scans well through OCR text (about 97% on clean images, against 13% for
   the 7B model). Unseen FATURA layouts remain hard (clean: 27.5% of totals right, 60% sent to
   review); the vision fallback ran there on 40 documents and did not fix it.

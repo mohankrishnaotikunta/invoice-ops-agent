@@ -117,7 +117,7 @@ An invoice that ended in needs_review counts as wrong on every field.
 
 ### Per data source (the three fields every source's answer key gives)
 
-**74 documents were never read because the Anthropic account hit its spending limit** (all 60 MIDD and 14 of the 30 degraded FATURA images; the API answered 'You have reached your specified API usage limits'). They are left out of the table below, so MIDD has no Claude result and the degraded FATURA row covers 16 images.
+A third Claude run (2026-12-14) read the 74 documents the spending limit had cut off: all 60 MIDD documents and the other 14 degraded FATURA images. The degraded FATURA row now covers all 30 images, and MIDD has a Claude result.
 
 | Source | Documents | Needs review | Invoice no. | Date | Total |
 |---|---|---|---|---|---|
@@ -126,11 +126,12 @@ An invoice that ended in needs_review counts as wrong on every field.
 | Kaggle invoice images, clean | 60 | 0.0% (0/60) | 100.0% (60/60) | 100.0% (60/60) | 96.7% (58/60) |
 | Kaggle invoice images, degraded | 30 | 0.0% (0/30) | 100.0% (30/30) | 96.7% (29/30) | 93.3% (28/30) |
 | FATURA (unseen layouts), clean | 60 | 60.0% (36/60) | 36.5% (19/52) | 37.3% (22/59) | 27.5% (14/51) |
-| FATURA (unseen layouts), degraded | 16 | 87.5% (14/16) | 7.7% (1/13) | 12.5% (2/16) | 7.1% (1/14) |
+| FATURA (unseen layouts), degraded | 30 | 86.7% (26/30) | 3.8% (1/26) | 13.8% (4/29) | 3.8% (1/26) |
+| MIDD (text only, NO OCR) | 60 | 51.7% (31/60) | 48.3% (29/60) | 48.3% (29/60) | 51.8% (29/56) |
 | Lowcountry PDFs (second client) | 9 | 0.0% (0/9) | 100.0% (9/9) | 100.0% (9/9) | 100.0% (9/9) |
 
 ## Not measured
 
-- **Public-source documents: this is the first of two Claude runs.** The second run (to read MIDD and the rest of the degraded FATURA images) was refused by the API ("credit balance is too low"), so the table above is from the first run: the 74 documents the spending limit cut off are left out.
+- Wrong totals that were not flagged: 0 on both of the rows added in the third run. MIDD is tokenized text with no page layout, so its row says more about that format than about the model.
 - Contract citations were measured in the second run (above); the workflow numbers above are from that run too.
 - Anything on invoices outside these golden sets: the synthetic invoices are cleaner than real ones, so treat these numbers as a floor for the pipeline, not a forecast.

@@ -788,3 +788,15 @@ they are covered by the commit messages and still need writing up.
 ### Deferred / known issues
 - `docs/onboarding-runbook.md` (named in CLAUDE.md) is still unwritten.
 - The README quick start assumes Docker Desktop, uv and Ollama are installed.
+
+### Third Claude run: MIDD and the rest of degraded FATURA (2026-12-14)
+- Read the 74 documents the spending limit had cut off, with `claude-sonnet-5-5`. A 5-document MIDD
+  sample came first (about $0.008 per document by token count), then the other 55.
+- **Cost estimate was low again.** I expected about $0.42 for the 55 MIDD documents. Counting tokens it
+  was about $1.35, because half the documents failed validation and were retried (89 answers for 55
+  documents) and MIDD text is long. Token-based total for both sources: about $1.88. The account's
+  real bill was not read by me; the owner checks it in the Anthropic console.
+- Results: MIDD 48.3% extracted (29 of 60), 51.7% to review, 0 wrong totals unflagged. Degraded
+  FATURA, all 30: 13.3% extracted, 86.7% to review, 0 unflagged (27 of 30 read by the vision fallback).
+- MIDD is tokenized text with no layout, so a low row there is a statement about the format.
+- `evals/report.md` and the README were updated; no other number was re-measured.
